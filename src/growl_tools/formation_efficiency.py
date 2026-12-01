@@ -191,9 +191,20 @@ def metallicity_bin_index(Z, edges):
 def systems_per_bin(edges, Z_all_systems=None, n_simulated=None):
     """Number N_j of simulated binaries in each metallicity bin.
 
-    Give ``Z_all_systems`` (the metallicity of every simulated binary, e.g. from
-    BSE_System_Parameters) whenever the file has it. If it does not, give ``n_simulated`` (the
-    total, from the paper) and the binaries are assumed spread flat in log Z over the edges.
+    Two ways, and which one to use depends on how the binaries were sampled (GROWL convention,
+    decided 2026-12-01):
+
+    - weighted data (importance sampling, e.g. STROOPWAFEL): give ``n_simulated``, the total
+      number of simulated binaries. N_j is then the number *expected* in each bin from the
+      sampling distribution (here: flat in log Z over the edges). The weights already correct
+      for where the sampler placed its binaries, so the actual counts would correct twice.
+      Report the difference with the actual counts (``Z_all_systems``) as a check.
+    - unweighted data (plain Monte Carlo, or a fixed grid of metallicities): give
+      ``Z_all_systems``, the metallicity of every simulated binary (from the group of all
+      simulated binaries); N_j is then the actual count in each bin.
+
+    If the file has no group of all simulated binaries, only ``n_simulated`` (from the paper) can
+    be used.
     """
     if Z_all_systems is not None:
         idx = metallicity_bin_index(Z_all_systems, edges)
@@ -222,3 +233,142 @@ def formation_efficiency_vs_Z(Z, weight, edges, n_per_bin, m_rep):
 def mean_formation_efficiency(weight, n_simulated, m_rep):
     """Average over all simulated metallicities: sum(w) / (N_simulated * M_rep)."""
     return np.sum(weight) / (n_simulated * m_rep)
+
+
+# ---------------------------------------------------------------------------------------------
+# everything at once, from a standardized GROWL file (Task 8 of the GROWL Task Force)
+# ---------------------------------------------------------------------------------------------
+
+DCO_TYPES = ("BBH", "BHNS", "BNS")
+NS, BH = 13, 14
+
+
+def dco_type(stellar_type1, stellar_type2):
+    """'BBH', 'BHNS', 'BNS' (or '' for anything else) from the final stellar types."""
+    t1, t2 = np.asarray(stellar_type1), np.asarray(stellar_type2)
+    out = np.full(t1.shape, "", dtype=object)
+    out[(t1 == BH) & (t2 == BH)] = "BBH"
+    out[((t1 == BH) & (t2 == NS)) | ((t1 == NS) & (t2 == BH))] = "BHNS"
+    out[(t1 == NS) & (t2 == NS)] = "BNS"
+    return out
+
+
+def compute_formation_efficiencies(path, setup, metallicity_sampling="log_uniform", n_bins=50,
+                                   n_simulated=None, z_min=None, z_max=None, m_rep_method=None,
+                                   merging_only=True, pessimistic_ce=False,
+                                   remove_immediate_rlof=False):
+    """Formation efficiencies of BBH, BHNS and BNS from a standardized GROWL file (Task 6).
+
+    setup
+        SamplingSetup with the simulation's mass ranges, binary fraction and IMF (Task 7).
+    metallicity_sampling
+        "log_uniform" (metallicities drawn flat in log Z; ``n_bins`` bins) or "grid" (a fixed
+        set of metallicities; one bin per value).
+    n_simulated
+        total number of simulated binaries; by default the number of rows of `systems`. Needed
+        if the file has no `systems` group (take it from the paper).
+    z_min, z_max
+        sampled metallicity range; by default the range in `systems`. Give them if the file has
+        no `systems` group (the range of the double compact objects is narrower).
+    m_rep_method
+        "analytic" (Kroupa IMF only) or "quad"; by default "analytic" when possible.
+    merging_only, pessimistic_ce, remove_immediate_rlof
+        which double compact objects to count: only those merging within a Hubble time; remove
+        systems that survived a CE with a Hertzsprung-gap donor ("pessimistic" CE); remove
+        systems with Roche-lobe overflow straight after a CE. Follow the paper.
+
+    The number of simulated binaries per metallicity bin, N_j, is the number *expected* from the
+    sampling distribution for weighted (importance-sampled) data, and the actual count
+    otherwise (GROWL convention); both are returned, with their largest relative difference.
+    """
+    import pandas as pd
+    from .standard_format import read_standard
+
+    with h5py_open(path) as f:
+        has_systems = "systems" in f
+    dco = read_standard(path, "double_compact_objects")
+    Z_all = read_standard(path, "systems", ["metallicity_zams"])["metallicity_zams"].values \
+        if has_systems else None
+    if n_simulated is None:
+        if Z_all is None:
+            raise ValueError("the file has no `systems` group: give n_simulated (from the paper)")
+        n_simulated = len(Z_all)
+    weighted = "weight" in dco
+    w = dco["weight"].values if weighted else np.ones(len(dco))
+
+    # metallicity bins and the number of simulated binaries in each
+    Z_ref = Z_all if Z_all is not None else dco["metallicity_zams"].values
+    edges = metallicity_bin_edges(Z_ref, metallicity_sampling, n_bins=n_bins, z_min=z_min,
+                                  z_max=z_max)
+    if metallicity_sampling == "log_uniform":
+        n_expected = systems_per_bin(edges, n_simulated=n_simulated)
+    else:                       # a grid: the same number of binaries at every metallicity
+        n_expected = np.full(len(edges) - 1, n_simulated / (len(edges) - 1))
+    n_actual = systems_per_bin(edges, Z_all_systems=Z_all) if Z_all is not None else None
+    use_expected = weighted or n_actual is None
+    n_used = n_expected if use_expected else n_actual
+    max_diff = (float(np.max(np.abs(n_actual / n_expected - 1))) if n_actual is not None else None)
+
+    # mass of star formation per simulated binary
+    if m_rep_method is None:
+        m_rep_method = "analytic" if (tuple(setup.imf_slopes) == KROUPA_SLOPES and setup.q_min == 0
+                                      and len(setup.imf_bounds) == 4) else "quad"
+    m_rep = mass_per_binary(setup, m_rep_method)
+
+    # which double compact objects count
+    keep = np.ones(len(dco), dtype=bool)
+    selection = []
+    if merging_only and "merges_hubble_time" in dco:
+        keep &= dco["merges_hubble_time"].values == 1
+        selection.append("merging within a Hubble time")
+    if pessimistic_ce and "optimistic_ce" in dco:
+        keep &= dco["optimistic_ce"].values == 0
+        selection.append("pessimistic CE (no optimistic CE survivors)")
+    if remove_immediate_rlof and "immediate_rlof_after_ce" in dco:
+        keep &= dco["immediate_rlof_after_ce"].values == 0
+        selection.append("no immediate RLOF after CE")
+    dco = dco.assign(dco_type=dco_type(dco["stellar_type1_dco"], dco["stellar_type2_dco"]),
+                     weight=w)
+    dco["formation_efficiency_per_solar_mass"] = formation_efficiency_per_system(
+        dco["metallicity_zams"].values, w, edges, n_used, m_rep)
+    sel = dco[keep]
+
+    table = pd.DataFrame({"Z_low": edges[:-1], "Z_high": edges[1:], "n_systems": n_used,
+                          "n_systems_actual": n_actual if n_actual is not None else np.nan,
+                          "mass_formed_Msun": n_used * m_rep})
+    mean = {}
+    for t in DCO_TYPES:
+        s = sel[sel.dco_type == t]
+        table[f"eta_{t}"] = formation_efficiency_vs_Z(s["metallicity_zams"].values,
+                                                      s["weight"].values, edges, n_used, m_rep)
+        mean[t] = mean_formation_efficiency(s["weight"].values, n_simulated, m_rep)
+    return {"setup": setup, "m_rep": m_rep, "m_rep_method": m_rep_method,
+            "n_simulated": n_simulated, "weighted": weighted,
+            "metallicity_sampling": metallicity_sampling, "edges": edges,
+            "n_used": n_used, "n_expected": n_expected, "n_actual": n_actual,
+            "n_used_is": "expected" if use_expected else "actual",
+            "max_relative_difference_actual_expected": max_diff,
+            "selection": selection, "mean": mean, "table": table, "dco": sel}
+
+
+def h5py_open(path):
+    import h5py
+    return h5py.File(path, "r")
+
+
+def plot_formation_efficiency(result, path=None, z_sun=0.0142):
+    """Formation efficiency versus metallicity for BBH, BHNS and BNS."""
+    import matplotlib.pyplot as plt
+    t = result["table"]
+    edges = np.log10(np.r_[t["Z_low"].values, t["Z_high"].values[-1]] / z_sun)
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    for dtype, color in zip(DCO_TYPES, ["#222222", "#0B5FA5", "#C1272D"]):
+        ax.stairs(t[f"eta_{dtype}"].values, edges, label=dtype, color=color, lw=2)
+    ax.set_yscale("log")
+    ax.set_xlabel(r"birth metallicity $\log_{10}(Z/Z_\odot)$" + f" (Z$_\\odot$ = {z_sun})")
+    ax.set_ylabel(r"formation efficiency [M$_\odot^{-1}$]")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    if path:
+        fig.savefig(path, dpi=150)
+    return fig
