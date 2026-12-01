@@ -82,3 +82,26 @@ def test_confirmed_match_from_column_mapping(tmp_path):
     with h5py.File(tmp_path / "growl_standard.h5") as f:
         assert list(f["double_compact_objects/mass2_dco"][()]) == [4.0, 8.0]
     assert "Matches confirmed in `column_mapping.md`" in (tmp_path / "standardization_report.md").read_text()
+
+
+def test_formation_efficiency_from_standard_file(tmp_path):
+    from growl_tools.formation_efficiency import SamplingSetup, compute_formation_efficiencies
+    src = tmp_path / "f.h5"
+    rng = np.random.default_rng(1)
+    n = 1000
+    with h5py.File(src, "w") as f:
+        s = f.create_group("BSE_System_Parameters")
+        s["SEED"] = np.arange(n, dtype="uint64")
+        s["Metallicity@ZAMS(1)"] = 10 ** rng.uniform(-4, np.log10(0.03), n)
+        d = f.create_group("BSE_Double_Compact_Objects")
+        d["SEED"] = np.arange(10, dtype="uint64")
+        d["Stellar_Type(1)"] = np.full(10, 14, dtype="int32")
+        d["Stellar_Type(2)"] = np.full(10, 14, dtype="int32")
+        d["Merges_Hubble_Time"] = np.array([1] * 8 + [0] * 2, dtype="uint8")
+        d["Time"] = np.ones(10)
+        d["Coalescence_Time"] = np.ones(10)
+    standardize_file(str(src), "toy-2026-test", "fiducial", out_path=str(tmp_path / "std.h5"))
+    fe = compute_formation_efficiencies(str(tmp_path / "std.h5"), SamplingSetup(m1_min=5, m1_max=150))
+    assert fe["n_used_is"] == "actual"                     # unweighted: the actual counts
+    assert len(fe["dco"]) == 8                             # merging only
+    assert fe["mean"]["BBH"] == pytest.approx(8 / (n * fe["m_rep"]))

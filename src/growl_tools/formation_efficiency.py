@@ -280,6 +280,10 @@ def compute_formation_efficiencies(path, setup, metallicity_sampling="log_unifor
     The number of simulated binaries per metallicity bin, N_j, is the number *expected* from the
     sampling distribution for weighted (importance-sampled) data, and the actual count
     otherwise (GROWL convention); both are returned, with their largest relative difference.
+
+    NOTE (to do, Floor): some datasets do not fit this calculation yet (e.g. unusual sampling of
+    the initial conditions or metallicities, or other special cases), and the code still needs
+    to be extended for them. Task 8 asks students to check with Floor before they use it.
     """
     import pandas as pd
     from .standard_format import read_standard
