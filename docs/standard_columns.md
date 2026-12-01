@@ -1,98 +1,103 @@
 # GROWL standard columns
 
-Version **0.1-draft**. This page is generated from `src/growl_tools/standard_columns.py`; edit that file, then run `python -m growl_tools.standard_columns > docs/standard_columns.md`.
+Version **0.2-draft**. This page is generated from `src/growl_tools/standard_columns.py`; edit that file, then run `python -m growl_tools.standard_columns > docs/standard_columns.md`.
 
-Reference dataset: van Son et al. (2022a, 2023) fiducial COMPAS model (onboarding tutorial file), `COMPAS_Output_wWeights.h5`, [doi:10.5281/zenodo.7612755](https://doi.org/10.5281/zenodo.7612755).
+The standard names are code-neutral. `1` and `2` are star labels (star 1 is the initially more massive star), `_zams` marks values at birth and `_dco` values at the formation of the double compact object. The names used in data files are listed as other names, with their unit and the datasets they were found in.
 
-Status `to_check` means drafted but not yet reviewed by a GROWL mentor.
+Tier-1 columns come from the reference dataset, van Son et al. (2022a, 2023) fiducial COMPAS model (onboarding tutorial file), `COMPAS_Output_wWeights.h5`, [doi:10.5281/zenodo.7612755](https://doi.org/10.5281/zenodo.7612755), plus the initial semi-major axis. Status `to_check` means drafted but not yet reviewed by a GROWL mentor.
 
-## `BSE_System_Parameters`
+## `systems`
 
 One row = one simulated binary (every binary that was evolved, whatever its outcome).
 
-Other names: `SystemParameters`.
+Names in data files: `BSE_System_Parameters`, `SystemParameters`.
 
 Needed to know how many binaries were simulated, and so for the formation efficiency. 'SystemParameters' is the older COMPAS name (seen in vanson-2022-weightymatter).
 
-| Column | Unit | Description | Notes | Other names | Status |
-|---|---|---|---|---|---|
-| `SEED` | - | Unique ID of the binary (the random seed it was evolved with). Links rows between groups. |  |  | to_check |
-| `Mass@ZAMS(1)` | Msun | Birth (zero-age main sequence, ZAMS) mass of star 1, the initially more massive star (the primary). |  |  | to_check |
-| `Mass@ZAMS(2)` | Msun | Birth (ZAMS) mass of star 2, the initially less massive star (the secondary). |  |  | to_check |
-| `Metallicity@ZAMS(1)` | - | Birth metallicity Z of star 1: the mass fraction of elements heavier than helium. Both stars have the same Z. | Solar is Z ~ 0.0142 (Asplund+2009) in recent COMPAS versions; older papers use 0.02. Check which one your paper uses. |  | to_check |
-| `Stellar_Type@ZAMS(1)` | - | Stellar type of star 1 at birth, as a Hurley et al. (2000) code (1 = main-sequence star; 16 = chemically homogeneous star in COMPAS). |  |  | to_check |
-| `Stellar_Type@ZAMS(2)` | - | Stellar type of star 2 at birth (Hurley et al. 2000 code). |  |  | to_check |
+| Column | Unit | Tier | Description | Names in data files | Notes | Status |
+|---|---|---|---|---|---|---|
+| `seed` | - | 1 | Unique ID of the binary (the random seed it was evolved with). Links rows between groups. | `SEED` in vanson-2023-sfrd |  | to_check |
+| `mass1_zams` | Msun | 1 | Birth (zero-age main sequence, ZAMS) mass of star 1, the initially more massive star. | `Mass@ZAMS(1)` (Msun) in vanson-2023-sfrd |  | to_check |
+| `mass2_zams` | Msun | 1 | Birth (ZAMS) mass of star 2, the initially less massive star. | `Mass@ZAMS(2)` (Msun) in vanson-2023-sfrd |  | to_check |
+| `metallicity_zams` | - | 1 | Birth metallicity Z: the mass fraction of elements heavier than helium. Both stars have the same Z. | `Metallicity@ZAMS(1)` in vanson-2023-sfrd | Solar is Z ~ 0.0142 (Asplund+2009) in recent COMPAS versions; older papers use 0.02. Check which one your paper uses. | to_check |
+| `semi_major_axis_zams` | AU | 1 | Initial semi-major axis of the orbit. | `SemiMajorAxis@ZAMS` (AU) | Not in the tutorial file; added as tier 1 because it sets the initial conditions. Some codes store the orbital period instead. | to_check |
+| `stellar_type1_zams` | - | 1 | Stellar type of star 1 at birth, as a Hurley et al. (2000) code (1 = main-sequence star; 16 = chemically homogeneous star in COMPAS). | `Stellar_Type@ZAMS(1)` in vanson-2023-sfrd |  | to_check |
+| `stellar_type2_zams` | - | 1 | Stellar type of star 2 at birth (Hurley et al. 2000 code). | `Stellar_Type@ZAMS(2)` in vanson-2023-sfrd |  | to_check |
 
-## `BSE_Double_Compact_Objects`
+## `double_compact_objects`
 
 One row = one binary that formed a double compact object (BH+BH, BH+NS or NS+NS).
 
-Other names: `DoubleCompactObjects`.
+Names in data files: `BSE_Double_Compact_Objects`, `DoubleCompactObjects`.
 
 'DoubleCompactObjects' is the older COMPAS name (seen in vanson-2022-weightymatter).
 
-| Column | Unit | Description | Notes | Other names | Status |
-|---|---|---|---|---|---|
-| `SEED` | - | Unique ID of the binary; same as in BSE_System_Parameters. |  |  | to_check |
-| `Mass(1)` | Msun | Mass of the compact object (black hole or neutron star) that star 1 became. | Star 1 is the initially more massive star, NOT necessarily the heavier compact object. Use max(Mass(1), Mass(2)) for the primary BH mass m1. |  | to_check |
-| `Mass(2)` | Msun | Mass of the compact object that star 2 became. |  |  | to_check |
-| `Stellar_Type(1)` | - | Final stellar type of star 1 (Hurley et al. 2000 code): 13 = neutron star, 14 = black hole. |  |  | to_check |
-| `Stellar_Type(2)` | - | Final stellar type of star 2 (13 = NS, 14 = BH). |  |  | to_check |
-| `Metallicity@ZAMS(1)` | - | Birth metallicity Z of the binary (copied here so the DCO table can be used on its own). |  |  | to_check |
-| `Time` | Myr | Time from the birth of the binary to the formation of the double compact object (the second supernova). |  |  | to_check |
-| `Coalescence_Time` | Myr | Time from the formation of the double compact object to its merger by gravitational-wave emission. The delay time is Time + Coalescence_Time. | Computed with Peters (1964); check for very large values (non-merging systems) before plotting. |  | to_check |
-| `Merges_Hubble_Time` | - | 1 if the double compact object merges within the age of the Universe (a Hubble time), else 0. | Check in the paper (or the code version) whether this compares the Coalescence_Time or the full delay time with the Hubble time. |  | to_check |
-| `CE_Event_Counter` | - | Number of common-envelope events the binary went through. 0 means it only had stable mass transfer (or none). |  |  | to_check |
-| `Optimistic_CE` | - | 1 if the binary survived a common envelope with a Hertzsprung-gap donor. Such systems are kept in the 'optimistic' CE assumption and removed in the 'pessimistic' one. | Which variant the paper uses (optimistic or pessimistic) belongs in the metadata table. |  | to_check |
-| `Immediate_RLOF>CE` | - | 1 if a star filled its Roche lobe straight after a common envelope. These systems are usually treated as mergers and removed. |  |  | to_check |
-| `MT_Donor_Hist(1)` | - | History of the stellar types of star 1 each time it was a mass-transfer donor, as a string of Hurley type codes (e.g. '2-4'). | Stored as a byte string: decode with .astype(str). |  | to_check |
-| `MT_Donor_Hist(2)` | - | Same as MT_Donor_Hist(1), for star 2. |  |  | to_check |
-| `mixture_weight` | - | Statistical weight of the binary from adaptive importance sampling (STROOPWAFEL). Sum weights instead of counting rows. | Not standard COMPAS output: added by the sampling code. A fairly sampled dataset has no weight column (every weight is 1). |  | to_check |
+| Column | Unit | Tier | Description | Names in data files | Notes | Status |
+|---|---|---|---|---|---|---|
+| `seed` | - | 1 | Unique ID of the binary; the same as in `systems`. | `SEED` in vanson-2023-sfrd |  | to_check |
+| `mass1_dco` | Msun | 1 | Mass of the compact object (black hole or neutron star) that star 1 became. | `Mass(1)` (Msun) in vanson-2023-sfrd | Star 1 is the initially more massive star, NOT necessarily the heavier compact object. Use max(mass1_dco, mass2_dco) for the primary mass m1. | to_check |
+| `mass2_dco` | Msun | 1 | Mass of the compact object that star 2 became. | `Mass(2)` (Msun) in vanson-2023-sfrd |  | to_check |
+| `stellar_type1_dco` | - | 1 | Final stellar type of star 1 (Hurley et al. 2000 code): 13 = neutron star, 14 = black hole. | `Stellar_Type(1)` in vanson-2023-sfrd |  | to_check |
+| `stellar_type2_dco` | - | 1 | Final stellar type of star 2 (13 = neutron star, 14 = black hole). | `Stellar_Type(2)` in vanson-2023-sfrd |  | to_check |
+| `metallicity_zams` | - | 1 | Birth metallicity Z of the binary (copied here so the table can be used on its own). | `Metallicity@ZAMS(1)` in vanson-2023-sfrd |  | to_check |
+| `dco_formation_time` | Myr | 1 | Time from the birth of the binary to the formation of the double compact object (the second supernova). | `Time` (Myr) in vanson-2023-sfrd |  | to_check |
+| `coalescence_time` | Myr | 1 | Time from the formation of the double compact object to its merger by gravitational-wave emission. The delay time is dco_formation_time + coalescence_time. | `Coalescence_Time` (Myr) in vanson-2023-sfrd | Computed with Peters (1964); non-merging systems can have very large values. | to_check |
+| `merges_hubble_time` | - | 1 | 1 if the double compact object merges within the age of the Universe (a Hubble time), else 0. | `Merges_Hubble_Time` in vanson-2023-sfrd | Check whether the code compares the coalescence time or the full delay time with the Hubble time. | to_check |
+| `n_common_envelopes` | - | 1 | Number of common-envelope events the binary went through. 0 means only stable mass transfer (or none). | `CE_Event_Counter` in vanson-2023-sfrd |  | to_check |
+| `optimistic_ce` | - | 1 | 1 if the binary survived a common envelope with a Hertzsprung-gap donor. Kept in the 'optimistic' CE assumption, removed in the 'pessimistic' one. | `Optimistic_CE` in vanson-2023-sfrd |  | to_check |
+| `immediate_rlof_after_ce` | - | 1 | 1 if a star filled its Roche lobe straight after a common envelope. These systems are usually treated as mergers and removed. | `Immediate_RLOF>CE` in vanson-2023-sfrd |  | to_check |
+| `mt_donor_history1` | - | 1 | Stellar types of star 1 each time it was a mass-transfer donor, as a string of Hurley type codes (e.g. '2-4'). | `MT_Donor_Hist(1)` in vanson-2023-sfrd | Stored as a byte string in COMPAS files. | to_check |
+| `mt_donor_history2` | - | 1 | The same as mt_donor_history1, for star 2. | `MT_Donor_Hist(2)` in vanson-2023-sfrd |  | to_check |
+| `weight` | - | 1 | Statistical weight of the binary from adaptive importance sampling (e.g. STROOPWAFEL). Sum weights instead of counting rows. | `mixture_weight` in vanson-2023-sfrd | Not standard COMPAS output: added by the sampling code. A fairly sampled dataset has no weight column (every weight is 1). | to_check |
 
-## `BSE_RLOF`
+## `mass_transfer`
 
 One row = one mass-transfer event (Roche-lobe overflow); a binary can have several rows.
 
-Has no weight column: take the weight from the binary's SEED.
+Names in data files: `BSE_RLOF`.
 
-| Column | Unit | Description | Notes | Other names | Status |
-|---|---|---|---|---|---|
-| `SEED` | - | Unique ID of the binary. |  |  | to_check |
-| `MT_Event_Counter` | - | Number of this mass-transfer event within the binary's life (1 = first). |  |  | to_check |
-| `CEE>MT` | - | 1 if this mass-transfer event ended in a common envelope (it was unstable). |  |  | to_check |
-| `RLOF(1)>MT` | - | 1 if star 1 still overflows its Roche lobe after this event. |  |  | to_check |
-| `RLOF(2)>MT` | - | 1 if star 2 still overflows its Roche lobe after this event. |  |  | to_check |
-| `Mass(1)<MT` | Msun | Mass of star 1 just before this event. |  |  | to_check |
-| `Mass(1)>MT` | Msun | Mass of star 1 just after this event. |  |  | to_check |
-| `Mass(2)<MT` | Msun | Mass of star 2 just before this event. |  |  | to_check |
-| `Mass(2)>MT` | Msun | Mass of star 2 just after this event. |  |  | to_check |
-| `Eccentricity<MT` | - | Orbital eccentricity just before this event. |  |  | to_check |
-| `Eccentricity>MT` | - | Orbital eccentricity just after this event. |  |  | to_check |
+Has no weight column: take the weight from the binary's seed.
 
-## `Rates_*`
+| Column | Unit | Tier | Description | Names in data files | Notes | Status |
+|---|---|---|---|---|---|---|
+| `seed` | - | 1 | Unique ID of the binary. | `SEED` in vanson-2023-sfrd |  | to_check |
+| `mt_event_number` | - | 1 | Number of this mass-transfer event within the binary's life (1 = first). | `MT_Event_Counter` in vanson-2023-sfrd |  | to_check |
+| `ce_after_mt` | - | 1 | 1 if this mass-transfer event ended in a common envelope (it was unstable). | `CEE>MT` in vanson-2023-sfrd |  | to_check |
+| `rlof1_after_mt` | - | 1 | 1 if star 1 still overflows its Roche lobe after this event. | `RLOF(1)>MT` in vanson-2023-sfrd |  | to_check |
+| `rlof2_after_mt` | - | 1 | 1 if star 2 still overflows its Roche lobe after this event. | `RLOF(2)>MT` in vanson-2023-sfrd |  | to_check |
+| `mass1_before_mt` | Msun | 1 | Mass of star 1 just before this event. | `Mass(1)<MT` (Msun) in vanson-2023-sfrd |  | to_check |
+| `mass1_after_mt` | Msun | 1 | Mass of star 1 just after this event. | `Mass(1)>MT` (Msun) in vanson-2023-sfrd |  | to_check |
+| `mass2_before_mt` | Msun | 1 | Mass of star 2 just before this event. | `Mass(2)<MT` (Msun) in vanson-2023-sfrd |  | to_check |
+| `mass2_after_mt` | Msun | 1 | Mass of star 2 just after this event. | `Mass(2)>MT` (Msun) in vanson-2023-sfrd |  | to_check |
+| `eccentricity_before_mt` | - | 1 | Orbital eccentricity just before this event. | `Eccentricity<MT` in vanson-2023-sfrd |  | to_check |
+| `eccentricity_after_mt` | - | 1 | Orbital eccentricity just after this event. | `Eccentricity>MT` in vanson-2023-sfrd |  | to_check |
 
-One row = one double compact object included in the cosmic integration (see DCOmask).
+## `rates`
 
-Added after the simulation by the cosmic-integration code, not by COMPAS. The group name encodes the star formation rate density parameters.
+One row = one double compact object included in the cosmic integration (see dco_mask).
 
-| Column | Unit | Description | Notes | Other names | Status |
-|---|---|---|---|---|---|
-| `DCOmask` | - | One entry per row of BSE_Double_Compact_Objects: True if that double compact object is included in the rates below. | The rows of merger_rate follow the True entries of DCOmask, in order. |  | to_check |
-| `redshifts` | - | Redshift grid of the merger rates. | Has one more entry than merger_rate has columns: check whether these are bin edges. |  | to_check |
-| `merger_rate` | Gpc^-3 yr^-1 | Merger rate density contributed by each double compact object (rows) at each redshift (columns). |  |  | to_check |
-| `merger_rate_z0` | Gpc^-3 yr^-1 | Merger rate density contributed by each double compact object today (z = 0). |  |  | to_check |
+Names in data files: `Rates_*`.
+
+Added after the simulation by the cosmic-integration code, not by COMPAS. The COMPAS group name encodes the star formation rate density parameters.
+
+| Column | Unit | Tier | Description | Names in data files | Notes | Status |
+|---|---|---|---|---|---|---|
+| `dco_mask` | - | 1 | One entry per row of `double_compact_objects`: True if that double compact object is included in the rates below. | `DCOmask` in vanson-2023-sfrd | The rows of merger_rate follow the True entries of dco_mask, in order. | to_check |
+| `redshift_bin_edges` | - | 1 | Edges of the redshift bins of merger_rate (one more entry than merger_rate has columns). | `redshifts` in vanson-2023-sfrd |  | to_check |
+| `merger_rate` | Gpc^-3 yr^-1 | 1 | Merger rate density contributed by each double compact object (rows), averaged over each redshift bin (columns). | `merger_rate` (Gpc^-3 yr^-1) in vanson-2023-sfrd |  | to_check |
+| `merger_rate_z0` | Gpc^-3 yr^-1 | 1 | Merger rate density contributed by each double compact object today (z = 0). | `merger_rate_z0` (Gpc^-3 yr^-1) in vanson-2023-sfrd |  | to_check |
 
 ## Columns added by GROWL
 
-Every double-compact-object table in a standardized GROWL file (`input_data/<name>`, see below) has the standard columns the dataset provides, plus:
+Every double-compact-object table prepared for cosmic integration (`input_data/<name>`, see below) also has:
 
 | Column | Unit | Description | Notes | Status |
 |---|---|---|---|---|
-| `delay_time` | Myr | Time from the birth of the binary to its merger: Time + Coalescence_Time. |  | to_check |
-| `metallicity` | - | Birth metallicity Z (copy of Metallicity@ZAMS(1)). |  | to_check |
+| `delay_time` | Myr | Time from the birth of the binary to its merger: dco_formation_time + coalescence_time. |  | to_check |
+| `metallicity` | - | Birth metallicity Z (copy of metallicity_zams). |  | to_check |
 | `formation_efficiency_per_solar_mass` | Msun^-1 | eta_i = w_i / (N_j * M_rep): how many systems like this one form per solar mass of star formation in this system's metallicity bin j. The metallicity bin edges are stored in the file (growl/metallicity_bin_edges) and a cosmic integration must use the same edges. | Depends on the metallicity bins and on the sampling setup stored in the file's growl metadata. | to_check |
 
-## Layout of a standardized GROWL file
+## Layout of a file prepared for SSPC
 
 One HDF5 file per submodel, laid out so that SSPC (syntheticstellarpopconvolve) can use it directly as its input/output file:
 

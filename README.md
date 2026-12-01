@@ -13,6 +13,15 @@ For development:
     pip install -e ".[test]"
     pytest
 
+## Checking a data file against the GROWL standard columns
+
+    growl-check-columns <file>.h5 [<file2>.h5 ...] --dataset <dataset-name> --out <folder>
+
+writes `data_headers.csv` (every group and column, with statistics and the standard column it
+maps to) and `column_mapping.md` (a checklist to complete). The standard columns are listed in
+[`docs/standard_columns.md`](docs/standard_columns.md); an example of the output for the
+onboarding tutorial file is in [`docs/example_vanson-2023-sfrd/`](docs/example_vanson-2023-sfrd/).
+
 ## Citing
 
 Citation information will be added with the first Zenodo release. See `CITATION.cff`.

@@ -12,6 +12,9 @@ requires-python = ">=3.10"
 authors = [{ name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" }]
 dependencies = ["numpy", "h5py", "astropy", "scipy"]
 
+[project.scripts]
+growl-check-columns = "growl_tools.check_columns:main"
+
 [project.optional-dependencies]
 test = ["pytest"]
 
