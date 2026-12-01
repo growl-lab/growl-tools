@@ -20,7 +20,7 @@ GROWL_FILE_VERSION = "0.1-draft"
 SSPC_DATA_COLUMNS = {
     "normalized_yield": "formation_efficiency_per_solar_mass",
     "delay_time": ("delay_time", "Myr"),
-    "metallicity": "metallicity",
+    "metallicity": "metallicity_zams",
 }
 """What to put in SSPC's ``data_column_dict`` for a GROWL file. For delay_time SSPC needs an
 astropy unit: ``{"column_name": "delay_time", "unit": astropy.units.Myr}``."""
@@ -31,6 +31,22 @@ UNIT_FACTORS = {
     ("Rsun", "AU"): 6.957e8 / 1.495978707e11, ("AU", "Rsun"): 1.495978707e11 / 6.957e8,
     ("km", "AU"): 1e3 / 1.495978707e11,
 }
+
+
+# Unit strings written by COMPAS (in the "units" attribute of each column), in GROWL notation.
+COMPAS_UNIT_NAMES = {"Msol": "Msun", "Rsol": "Rsun", "Lsol": "Lsun", "kms^-1": "km s^-1",
+                     "Msol/Myr": "Msun Myr^-1", "-": "", "Event": "", "State": "", "Count": "",
+                     "AU": "AU", "Myr": "Myr", "erg": "erg", "K": "K", "Hz": "Hz"}
+
+
+def unit_from_attribute(value):
+    """GROWL unit string for a COMPAS "units" attribute (None if there is no attribute)."""
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        value = value.decode()
+    value = str(value).strip()
+    return COMPAS_UNIT_NAMES.get(value, value)
 
 
 def convert_units(values, from_unit, to_unit):
@@ -116,7 +132,7 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
 
     tables
         {name: DataFrame}, e.g. {"BBH": ..., "BHNS": ..., "BNS": ...}. Each table should hold
-        standard columns plus the derived columns ``delay_time``, ``metallicity`` and
+        standard columns (at least ``metallicity_zams`` and ``delay_time``) plus
         ``formation_efficiency_per_solar_mass`` (see standard_columns.DERIVED_COLUMNS).
     metadata
         JSON-serialisable dict: dataset name, submodel, sampling setup (SamplingSetup.to_dict()),
@@ -126,11 +142,11 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
     """
     if os.path.exists(path) and not overwrite:
         raise FileExistsError(f"{path} exists; pass overwrite=True to replace it")
-    missing = {name: [c for c in DERIVED_COLUMNS if c not in df.columns]
-               for name, df in tables.items()}
+    required = ["metallicity_zams", "delay_time"] + list(DERIVED_COLUMNS)
+    missing = {name: [c for c in required if c not in df.columns] for name, df in tables.items()}
     missing = {k: v for k, v in missing.items() if v}
     if missing:
-        raise ValueError(f"tables are missing the derived columns: {missing}")
+        raise ValueError(f"tables are missing columns needed for SSPC: {missing}")
     edges = np.asarray(metallicity_bin_edges, dtype=float)
     n_per_bin = np.asarray(n_systems_per_bin, dtype=float)
     if len(n_per_bin) != len(edges) - 1:

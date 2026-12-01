@@ -64,7 +64,7 @@ def test_write_growl_file_is_readable_like_sspc(tmp_path):
     pytest.importorskip("tables")
     df = pd.DataFrame({
         "mass1_dco": np.arange(10.0), "mt_donor_history1": np.array([b"2-4"] * 10, dtype=object),
-        "delay_time": np.ones(10), "metallicity": np.full(10, 1e-3),
+        "delay_time": np.ones(10), "metallicity_zams": np.full(10, 1e-3),
         "formation_efficiency_per_solar_mass": np.full(10, 1e-5)})
     path = tmp_path / "growl.h5"
     write_growl_file(path, {"BBH": df}, {"dataset": "toy"}, [1e-4, 1e-3, 1e-2], [5, 5], 100.0)

@@ -1,37 +1,37 @@
-file,group,column,dtype,shape,min,max,example,values,standard_group,standard_column,match
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,Mass@ZAMS(1),float64,10000000,5,149.999,11.2661,,systems,mass1_zams,alias
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,Mass@ZAMS(2),float64,10000000,0.100002,148.679,8.7678,,systems,mass2_zams,alias
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,Metallicity@ZAMS(1),float64,10000000,0.0001,0.03,0.00513268,,systems,metallicity_zams,alias
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,SEED,uint64,10000000,0,9999999,0,,systems,seed,alias
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,Stellar_Type@ZAMS(1),int32,10000000,1,16,1,1: 9983322; 16: 16678,systems,stellar_type1_zams,alias
-COMPAS_Output_wWeights.h5,BSE_System_Parameters,Stellar_Type@ZAMS(2),int32,10000000,0,16,1,0: 182092; 1: 9807539; 16: 10369,systems,stellar_type2_zams,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,CE_Event_Counter,uint32,2523122,0,2,0,0: 1021704; 1: 1487251; 2: 14167,double_compact_objects,n_common_envelopes,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Coalescence_Time,float64,2523122,2.95858e-11,1.22349e+25,9.13383e+15,,double_compact_objects,coalescence_time,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Immediate_RLOF>CE,uint8,2523122,0,0,0,0: 2523122,double_compact_objects,immediate_rlof_after_ce,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,MT_Donor_Hist(1),|S17,2523122,,,NA,,double_compact_objects,mt_donor_history1,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,MT_Donor_Hist(2),|S17,2523122,,,NA,,double_compact_objects,mt_donor_history2,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Mass(1),float64,2523122,1.26,183.856,17.0138,,double_compact_objects,mass1_dco,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Mass(2),float64,2523122,1.26,46.3021,16.9851,,double_compact_objects,mass2_dco,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Merges_Hubble_Time,uint8,2523122,0,1,0,0: 687977; 1: 1835145,double_compact_objects,merges_hubble_time,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Metallicity@ZAMS(1),float64,2523122,0.0001,0.0299969,0.000211682,,double_compact_objects,metallicity_zams,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Optimistic_CE,uint8,2523122,0,0,0,0: 2523122,double_compact_objects,optimistic_ce,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,SEED,uint64,2523122,53,9999994,53,,double_compact_objects,seed,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Stellar_Type(1),int32,2523122,13,14,14,13: 10766; 14: 2512356,double_compact_objects,stellar_type1_dco,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Stellar_Type(2),int32,2523122,13,14,14,13: 244316; 14: 2278806,double_compact_objects,stellar_type2_dco,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Time,float64,2523122,3.49707,1018.41,5.46616,,double_compact_objects,dco_formation_time,alias
-COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,mixture_weight,float64,2523122,0.00183476,3.92157,3.92157,,double_compact_objects,weight,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,CEE>MT,uint8,31878423,0,1,0,0: 28061480; 1: 3816943,mass_transfer,ce_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Eccentricity<MT,float64,31878423,0,0.999999,0,,mass_transfer,eccentricity_before_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Eccentricity>MT,float64,31878423,0,336.284,0,,mass_transfer,eccentricity_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,MT_Event_Counter,uint32,31878423,1,99958,2,,mass_transfer,mt_event_number,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(1)<MT,float64,31878423,0.171783,253.789,5.39407,,mass_transfer,mass1_before_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(1)>MT,float64,31878423,0,256.5,4.74121,,mass_transfer,mass1_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(2)<MT,float64,31878423,0.0638042,237.374,4.89855,,mass_transfer,mass2_before_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(2)>MT,float64,31878423,0,264.069,5.55141,,mass_transfer,mass2_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,RLOF(1)>MT,uint8,31878423,0,1,1,0: 6114358; 1: 25764065,mass_transfer,rlof1_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,RLOF(2)>MT,uint8,31878423,0,1,0,0: 25692344; 1: 6186079,mass_transfer,rlof2_after_mt,alias
-COMPAS_Output_wWeights.h5,BSE_RLOF,SEED,uint64,31878423,4,9999999,4,,mass_transfer,seed,alias
-COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,DCOmask,bool,2523122,False,True,False,False: 687977; True: 1835145,rates,dco_mask,alias
-COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,merger_rate,float64,1835145x200,,,4.36445e-08,,rates,merger_rate,standard
-COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,merger_rate_z0,float64,1835145,0,0.859821,3.8764e-08,,rates,merger_rate_z0,standard
-COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,redshifts,float64,201,0,10,0,,rates,redshift_bin_edges,alias
+file,group,column,dtype,shape,unit_in_file,min,max,example,values,standard_group,standard_column,match
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,Mass@ZAMS(1),float64,10000000,,5,149.999,11.2661,,systems,mass1_zams,alias
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,Mass@ZAMS(2),float64,10000000,,0.100002,148.679,8.7678,,systems,mass2_zams,alias
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,Metallicity@ZAMS(1),float64,10000000,,0.0001,0.03,0.00513268,,systems,metallicity_zams,alias
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,SEED,uint64,10000000,,0,9999999,0,,systems,seed,alias
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,Stellar_Type@ZAMS(1),int32,10000000,,1,16,1,1: 9983322; 16: 16678,systems,stellar_type1_zams,alias
+COMPAS_Output_wWeights.h5,BSE_System_Parameters,Stellar_Type@ZAMS(2),int32,10000000,,0,16,1,0: 182092; 1: 9807539; 16: 10369,systems,stellar_type2_zams,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,CE_Event_Counter,uint32,2523122,,0,2,0,0: 1021704; 1: 1487251; 2: 14167,double_compact_objects,n_common_envelopes,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Coalescence_Time,float64,2523122,,2.95858e-11,1.22349e+25,9.13383e+15,,double_compact_objects,coalescence_time,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Immediate_RLOF>CE,uint8,2523122,,0,0,0,0: 2523122,double_compact_objects,immediate_rlof_after_ce,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,MT_Donor_Hist(1),|S17,2523122,,,,NA,,double_compact_objects,mt_donor_history1,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,MT_Donor_Hist(2),|S17,2523122,,,,NA,,double_compact_objects,mt_donor_history2,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Mass(1),float64,2523122,,1.26,183.856,17.0138,,double_compact_objects,mass1_dco,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Mass(2),float64,2523122,,1.26,46.3021,16.9851,,double_compact_objects,mass2_dco,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Merges_Hubble_Time,uint8,2523122,,0,1,0,0: 687977; 1: 1835145,double_compact_objects,merges_hubble_time,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Metallicity@ZAMS(1),float64,2523122,,0.0001,0.0299969,0.000211682,,double_compact_objects,metallicity_zams,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Optimistic_CE,uint8,2523122,,0,0,0,0: 2523122,double_compact_objects,optimistic_ce,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,SEED,uint64,2523122,,53,9999994,53,,double_compact_objects,seed,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Stellar_Type(1),int32,2523122,,13,14,14,13: 10766; 14: 2512356,double_compact_objects,stellar_type1_dco,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Stellar_Type(2),int32,2523122,,13,14,14,13: 244316; 14: 2278806,double_compact_objects,stellar_type2_dco,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,Time,float64,2523122,,3.49707,1018.41,5.46616,,double_compact_objects,dco_formation_time,alias
+COMPAS_Output_wWeights.h5,BSE_Double_Compact_Objects,mixture_weight,float64,2523122,,0.00183476,3.92157,3.92157,,double_compact_objects,weight,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,CEE>MT,uint8,31878423,,0,1,0,0: 28061480; 1: 3816943,mass_transfer,ce_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Eccentricity<MT,float64,31878423,,0,0.999999,0,,mass_transfer,eccentricity_before_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Eccentricity>MT,float64,31878423,,0,336.284,0,,mass_transfer,eccentricity_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,MT_Event_Counter,uint32,31878423,,1,99958,2,,mass_transfer,mt_event_number,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(1)<MT,float64,31878423,,0.171783,253.789,5.39407,,mass_transfer,mass1_before_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(1)>MT,float64,31878423,,0,256.5,4.74121,,mass_transfer,mass1_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(2)<MT,float64,31878423,,0.0638042,237.374,4.89855,,mass_transfer,mass2_before_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,Mass(2)>MT,float64,31878423,,0,264.069,5.55141,,mass_transfer,mass2_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,RLOF(1)>MT,uint8,31878423,,0,1,1,0: 6114358; 1: 25764065,mass_transfer,rlof1_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,RLOF(2)>MT,uint8,31878423,,0,1,0,0: 25692344; 1: 6186079,mass_transfer,rlof2_after_mt,alias
+COMPAS_Output_wWeights.h5,BSE_RLOF,SEED,uint64,31878423,,4,9999999,4,,mass_transfer,seed,alias
+COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,DCOmask,bool,2523122,,False,True,False,False: 687977; True: 1835145,rates,dco_mask,alias
+COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,merger_rate,float64,1835145x200,,,,4.36445e-08,,rates,merger_rate,standard
+COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,merger_rate_z0,float64,1835145,,0,0.859821,3.8764e-08,,rates,merger_rate_z0,standard
+COMPAS_Output_wWeights.h5,Rates_mu00.025_muz-0.05_alpha-1.77_sigma01.125_sigmaz0.05_a0.02_b1.48_c4.45_d5.9_zBinned,redshifts,float64,201,,0,10,0,,rates,redshift_bin_edges,alias

@@ -14,6 +14,7 @@ dependencies = ["numpy", "h5py", "astropy", "scipy"]
 
 [project.scripts]
 growl-check-columns = "growl_tools.check_columns:main"
+growl-standardize = "growl_tools.standardize:main"
 
 [project.optional-dependencies]
 test = ["pytest"]

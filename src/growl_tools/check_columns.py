@@ -30,14 +30,38 @@ import numpy as np
 
 from . import __version__
 from .standard_columns import STANDARD_COLUMNS, STANDARD_GROUPS, STANDARD_COLUMNS_VERSION
-from .standard_format import convert_units, find_group
+from .standard_format import convert_units, find_group, unit_from_attribute
 
 CHUNK = 2_000_000          # rows read at a time when computing statistics
 MAX_LISTED_VALUES = 20     # integer/bool columns with at most this many distinct values get counts
+
+# Groups that are not data tables: they are listed, but their columns are not compared with the
+# standard list. Run_Details (the run settings) is handled in Task 2 (run_details.csv).
+SETTINGS_GROUPS = ["Run_Details", "Details"]
 SUGGESTION_THRESHOLD = 0.6
 
-HEADER_FIELDS = ["file", "group", "column", "dtype", "shape", "min", "max", "example", "values",
-                 "standard_group", "standard_column", "match"]
+# Columns of double_compact_objects that growl-standardize copies from systems (matching rows on
+# seed) when the file only stores them per simulated binary.
+COPIED_FROM_SYSTEMS = ["metallicity_zams", "weight"]
+
+# Columns that growl-standardize computes from other columns (of the same group) when the file
+# does not store them: {(group, column): columns it is computed from}. See growl_tools.derive.
+COMPUTED = {
+    ("double_compact_objects", "delay_time"):
+        [("double_compact_objects", "dco_formation_time"), ("double_compact_objects", "coalescence_time")],
+    ("mass_transfer", "mt_episode_number"):
+        [("mass_transfer", c) for c in ["stellar_type1_before_mt", "stellar_type2_before_mt",
+                                        "rlof1_before_mt", "rlof2_before_mt",
+                                        "rlof1_after_mt", "rlof2_after_mt"]],
+    ("double_compact_objects", "n_common_envelopes"): [("common_envelopes", "seed")],
+    ("double_compact_objects", "optimistic_ce"):
+        [("common_envelopes", "seed"), ("common_envelopes", "optimistic_ce")],
+    ("double_compact_objects", "immediate_rlof_after_ce"):
+        [("common_envelopes", "seed"), ("common_envelopes", "immediate_rlof_after_ce")],
+}
+
+HEADER_FIELDS = ["file", "group", "column", "dtype", "shape", "unit_in_file", "min", "max",
+                 "example", "values", "standard_group", "standard_column", "match"]
 """Columns of data_headers.csv. ``match`` is one of: standard (the file uses the standard name),
 alias (a known other name), suggested (probably this standard column, to be confirmed), extra
 (not in the standard list), or empty for groups that are not in the standard list."""
@@ -60,15 +84,16 @@ def _column_stats(d, quick=False):
     out = {"min": "", "max": "", "example": "", "values": ""}
     if d.ndim == 0 or d.shape[0] == 0:
         return out
-    out["example"] = _fmt(d[0] if d.ndim == 1 else d[0, 0])
-    if quick or d.ndim != 1:
+    out["example"] = _fmt(d[0] if d.ndim == 1 else d[(0,) * d.ndim])
+    column_like = d.ndim == 1 or (d.ndim == 2 and d.shape[1] == 1)   # legacy files use (N, 1)
+    if quick or not column_like:
         return out
     kind = d.dtype.kind
     if kind in "iufb":
         lo, hi = np.inf, -np.inf
         counts = defaultdict(int) if kind in "iub" else None
         for i in range(0, d.shape[0], CHUNK):
-            block = d[i:i + CHUNK]
+            block = d[i:i + CHUNK].ravel()
             if kind == "f":
                 block = block[np.isfinite(block)]
                 if block.size == 0:
@@ -99,7 +124,8 @@ def scan_file(path, quick=False):
             for cname, d in g.items():
                 if not isinstance(d, h5py.Dataset):
                     continue
-                info = {"dtype": str(d.dtype), "shape": "x".join(map(str, d.shape))}
+                info = {"dtype": str(d.dtype), "shape": "x".join(map(str, d.shape)),
+                        "unit": unit_from_attribute(d.attrs.get("units"))}
                 info.update(_column_stats(d, quick))
                 cols[cname] = info
             n_rows = max((g[c].shape[0] for c in cols if g[c].ndim >= 1), default=0)
@@ -125,6 +151,17 @@ def _suggest(column, std_group):
             if r > score:
                 best, score = std_name, r
     return (best, score) if score >= SUGGESTION_THRESHOLD else (None, score)
+
+
+def _systems_column(column):
+    """(standard column, unit) if ``column`` is a known name of a `systems` column, else None."""
+    for std_col, info in STANDARD_COLUMNS["systems"].items():
+        if column == std_col:
+            return std_col, info["unit"]
+        for al in info["aliases"]:
+            if al["name"] == column:
+                return std_col, al["unit"]
+    return None
 
 
 def _range_note(std_group, std_col, unit_in_file, stats):
@@ -155,9 +192,14 @@ def compare(scan):
             used.add(g)
 
     columns, missing = [], []
+    absent_optional = []
     for std_group, (g, _) in group_map.items():
         if g is None:
-            missing += [(std_group, c, "whole group missing") for c in STANDARD_COLUMNS[std_group]]
+            if STANDARD_GROUPS[std_group].get("optional"):
+                absent_optional.append(std_group)
+            else:
+                missing += [(std_group, c, "whole group missing")
+                            for c in STANDARD_COLUMNS[std_group]]
             continue
         file_cols = scan["groups"][g]["columns"]
         matched = {}
@@ -174,9 +216,19 @@ def compare(scan):
             if col in by_file:
                 std_col = by_file[col]
                 name, unit, how = matched[std_col]
+                if stats.get("unit") is not None:      # the file states its own unit
+                    unit = stats["unit"]
                 columns.append(dict(group=g, column=col, std_group=std_group, std_col=std_col,
                                     match=how, unit=unit, stats=stats,
                                     check=_range_note(std_group, std_col, unit, stats)))
+            elif std_group == "double_compact_objects" and _systems_column(col):
+                # a birth value stored in the DCO table (as in legacy COMPAS files)
+                sys_col, unit = _systems_column(col)
+                if stats.get("unit") is not None:
+                    unit = stats["unit"]
+                columns.append(dict(group=g, column=col, std_group="systems", std_col=sys_col,
+                                    match="alias", unit=unit, stats=stats,
+                                    check=_range_note("systems", sys_col, unit, stats)))
             else:
                 sugg, score = _suggest(col, std_group)
                 if sugg is not None and sugg in matched:
@@ -189,27 +241,51 @@ def compare(scan):
             if std_col not in matched:
                 missing.append((std_group, std_col, ""))
     for g in file_groups:
-        if g not in used:
+        if g not in used and g not in SETTINGS_GROUPS:
             for col, stats in scan["groups"][g]["columns"].items():
                 columns.append(dict(group=g, column=col, std_group="", std_col="", match="",
                                     unit="", stats=stats, check=""))
-    return {"groups": group_map, "columns": columns, "missing": missing}
+    # columns missing from the DCO table that can be copied over from systems
+    in_systems = {c["std_col"] for c in columns
+                  if c["std_group"] == "systems" and c["match"] in ("standard", "alias")}
+    copied = [c for c in COPIED_FROM_SYSTEMS
+              if ("double_compact_objects", c, "") in missing and c in in_systems
+              and group_map["double_compact_objects"][0] is not None]
+    present = {(c["std_group"], c["std_col"]) for c in columns if c["match"] in ("standard", "alias")}
+    computed = [(g, c) for (g, c), parts in COMPUTED.items()
+                if (g, c, "") in missing and all(p in present for p in parts)]
+    missing = [m for m in missing
+               if not ((m[0] == "double_compact_objects" and m[1] in copied)
+                       or (m[0], m[1]) in computed)]
+    return {"groups": group_map, "columns": columns, "missing": missing, "copied": copied,
+            "computed": computed, "absent_optional": absent_optional}
 
 
 # ---------------------------------------------------------------------------------------------
 # writing the outputs
 # ---------------------------------------------------------------------------------------------
 
+def file_labels(paths):
+    """Short, unique labels for the files: the path relative to their common folder (so that
+    submodel files with the same name, in different submodel folders, can be told apart)."""
+    paths = [os.path.abspath(p) for p in paths]
+    if len(paths) == 1:
+        return [os.path.basename(paths[0])]
+    common = os.path.commonpath([os.path.dirname(p) for p in paths])
+    return [os.path.relpath(p, common) for p in paths]
+
+
 def write_data_headers(scans, comparisons, out_path):
     with open(out_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=HEADER_FIELDS, lineterminator="\n")
         w.writeheader()
-        for scan, comp in zip(scans, comparisons):
-            fname = os.path.basename(scan["path"])
+        for scan, comp, fname in zip(scans, comparisons, file_labels([x["path"] for x in scans])):
             for c in comp["columns"]:
                 info = scan["groups"][c["group"]]["columns"][c["column"]]
                 w.writerow({"file": fname, "group": c["group"], "column": c["column"],
-                            "dtype": info["dtype"], "shape": info["shape"], "min": info["min"],
+                            "dtype": info["dtype"], "shape": info["shape"],
+                            "unit_in_file": "" if info["unit"] is None else (info["unit"] or "-"),
+                            "min": info["min"],
                             "max": info["max"], "example": info["example"],
                             "values": info["values"], "standard_group": c["std_group"],
                             "standard_column": c["std_col"], "match": c["match"]})
@@ -217,6 +293,11 @@ def write_data_headers(scans, comparisons, out_path):
 
 def _md_cell(x):
     return str(x).replace("|", "\\|").replace("\n", " ")
+
+
+def _code(x):
+    """A name in backticks, safe inside a Markdown table cell."""
+    return "`" + str(x).replace("|", "\\|") + "`"
 
 
 def column_mapping_markdown(dataset, scans, comparisons):
@@ -238,13 +319,14 @@ def column_mapping_markdown(dataset, scans, comparisons):
            "Please go through the sections marked **(to do)** and open a pull request with this "
            "file and `data_headers.csv`.", "",
            "Files checked:", ""]
-    for s in scans:
-        out.append(f"- `{os.path.basename(s['path'])}` ({s['size_gb']:.2f} GB)")
+    labels = file_labels([x["path"] for x in scans])
+    for s, label in zip(scans, labels):
+        out.append(f"- `{label}` ({s['size_gb']:.2f} GB)")
     out += ["", "## Summary", "", "| | |", "|---|---|",
             f"| Standard columns found | {len(found_set)} of {n_std} "
             f"(tier 1: {sum(1 for t in tier1 if t in found_set)} of {len(tier1)}) |",
             f"| Possible matches to confirm | {len(sugg)} |",
-            f"| Standard columns missing | {len(comp['missing'])} |",
+            f"| Tier-1 columns missing | {sum(1 for g, c, _ in comp['missing'] if STANDARD_COLUMNS[g][c]['tier'] == 1)} |",
             f"| Columns not in the standard list | {len(extra)} |",
             f"| Sanity-check warnings | {len(warnings)} |", ""]
 
@@ -253,8 +335,13 @@ def column_mapping_markdown(dataset, scans, comparisons):
     rev = {g: sg for sg, (g, _) in comp["groups"].items() if g}
     for g, info in scan["groups"].items():
         sg = rev.get(g, "")
-        row = STANDARD_GROUPS[sg]["row"] if sg else "(not in the standard list: please describe below)"
-        out.append(f"| `{g}` | {info['n_rows']:,} | {('`'+sg+'`') if sg else '-'} | {row} |")
+        if sg:
+            row = STANDARD_GROUPS[sg]["row"]
+        elif g in SETTINGS_GROUPS:
+            row = "the settings of the run (see Task 2, `run_details.csv`); not compared here"
+        else:
+            row = "(not in the standard list: please describe below)"
+        out.append(f"| {_code(g)} | {info['n_rows']:,} | {_code(sg) if sg else '-'} | {row} |")
     out.append("")
 
     out += ["## Possible matches (to do)", "",
@@ -277,19 +364,46 @@ def column_mapping_markdown(dataset, scans, comparisons):
             "|---|---|---|---|---|---|"]
     for c in found:
         st = c["stats"]
-        out.append(f"| `{c['std_group']}/{c['std_col']}` | `{c['group']}/{c['column']}` | "
+        out.append(f"| {_code(c['std_group'] + '/' + c['std_col'])} | {_code(c['group'] + '/' + c['column'])} | "
                    f"{c['unit'] or '-'} | {st['min']} | {st['max']} | {_md_cell(c['check'])} |")
     out.append("")
 
     out += ["## Standard columns missing from this file", ""]
-    by_group = defaultdict(list)
+    by_group, tier2 = defaultdict(list), defaultdict(list)
     for g, c, why in comp["missing"]:
-        by_group[(g, why)].append(c)
-    if not by_group:
-        out.append("None.")
+        if STANDARD_COLUMNS[g][c]["tier"] == 1 or why:
+            by_group[(g, why)].append(c)
+        else:
+            tier2[g].append(c)
+    if not by_group and not comp["copied"] and not comp["computed"]:
+        out.append("No tier-1 columns are missing.")
     for (g, why), cs in by_group.items():
         note = f" ({why})" if why else ""
         out.append(f"- `{g}`{note}: " + ", ".join(f"`{c}`" for c in cs))
+    if comp["copied"]:
+        one = len(comp["copied"]) == 1
+        out.append("- `double_compact_objects`: " + ", ".join(f"`{c}`" for c in comp["copied"])
+                   + (" is" if one else " are") + " not in this table, but "
+                   + ("it is" if one else "they are") + " in `systems`; "
+                   + ("it is" if one else "they are") + " copied over (matching rows on `seed`) "
+                   "when you convert the file in Task 6. Nothing to do.")
+    for g, c in comp["computed"]:
+        out.append(f"- `{g}`: `{c}` is not in this table; it is computed from "
+                   + ", ".join(f"`{pg}/{pc}`" for pg, pc in COMPUTED[(g, c)])
+                   + " when you convert the file in Task 6. Nothing to do.")
+    if ("double_compact_objects", "metallicity_zams", "") in comp["missing"]:
+        out.append("\nThe metallicity is not in the double-compact-object table, and the file has "
+                   "no `systems` table to copy it from. Please check whether it is stored under "
+                   "another name, or ask on Discord: it is needed for the formation efficiency.")
+    for g in comp["absent_optional"]:
+        what = ("pre-computed merger rates" if g == "rates"
+                else STANDARD_GROUPS[g]["row"].split(";")[0].replace("one ", "") + " records")
+        out.append(f"- No `{g}` group ({what}). That is common: many data files do not include it.")
+    if tier2:
+        out += ["", "Tier-2 columns that are not in this file (for information; this is common, "
+                "e.g. when the authors kept only some columns):", ""]
+        for g, cs in tier2.items():
+            out.append(f"- `{g}` ({len(cs)}): " + ", ".join(f"`{c}`" for c in cs))
     if any(g == "systems" and why for (g, why) in by_group):
         out.append("\nWithout the group of all simulated binaries, the total number of simulated "
                    "binaries (needed for the formation efficiency) has to come from the paper.")
@@ -302,7 +416,7 @@ def column_mapping_markdown(dataset, scans, comparisons):
             "|---|---|---|---|---|---|---|---|---|"]
     for c in extra:
         info = scan["groups"][c["group"]]["columns"][c["column"]]
-        out.append(f"| `{c['group']}` | `{c['column']}` | {info['dtype']} | {info['min']} | "
+        out.append(f"| {_code(c['group'])} | {_code(c['column'])} | {_md_cell(info['dtype'])} | {info['min']} | "
                    f"{info['max']} | {_md_cell(info['example'])} | | | |")
     out.append("")
 
@@ -311,11 +425,11 @@ def column_mapping_markdown(dataset, scans, comparisons):
         sets = [{(g, c) for g, i in s["groups"].items() for c in i["columns"]} for s in scans]
         common = set.intersection(*sets)
         diffs = False
-        for s, cols_s in zip(scans, sets):
+        for label, cols_s in zip(labels, sets):
             only = sorted(cols_s - common)
             if only:
                 diffs = True
-                out.append(f"- only in some files, present in `{os.path.basename(s['path'])}`: "
+                out.append(f"- only in some files, present in `{label}`: "
                            + ", ".join(f"`{g}/{c}`" for g, c in only))
         out += (["All files have the same groups and columns."] if not diffs else []) + [""]
 
@@ -345,6 +459,11 @@ def column_mapping_markdown(dataset, scans, comparisons):
             "4. **Units that are not stated in the file, and where you found them:**",
             "5. **HDF5 attributes found:** " + ("; ".join(f"{k} = {v}" for k, v in attrs.items())
                                                 if attrs else "none."),
+            *([f"6. **Pre-computed merger rates.** This file contains pre-computed merger "
+               f"rates (`{comp['groups']['rates'][0]}`). These are a published answer: in Task 8 "
+               "we compare our own cosmic integration with them. Which star formation history "
+               "were they computed with? (The group name and the paper usually say this.)"]
+              if comp["groups"]["rates"][0] else []),
             ""]
     return "\n".join(out)
 
