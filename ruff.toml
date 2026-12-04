@@ -9,6 +9,8 @@ select = [
     "C408",
     # https://docs.astral.sh/ruff/rules/unused-import/
     "F401",
+    # https://docs.astral.sh/ruff/rules/unused-variable/
+    "F841",
     # https://docs.astral.sh/ruff/rules/unused-import/
     "I001",
     # https://docs.astral.sh/ruff/rules/printf-string-formatting/
