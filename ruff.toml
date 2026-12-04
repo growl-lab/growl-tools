@@ -11,6 +11,8 @@ select = [
     "F401",
     # https://docs.astral.sh/ruff/rules/unused-import/
     "I001",
+    # https://docs.astral.sh/ruff/rules/printf-string-formatting/
+    "UP031",
 ]
 ignore = [
     # Absolute imports are not always better than relative imports.
