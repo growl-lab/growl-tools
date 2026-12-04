@@ -1,0 +1,16 @@
+line-length = 120
+
+[format]
+preview = true
+
+[lint]
+ignore = [
+    # Absolute imports are not always better than relative imports.
+    # https://docs.astral.sh/ruff/rules/relative-imports/
+    "TID252",
+]
+
+[lint.per-file-ignores]
+# Use of "assert" is normal and expected in the test files.
+# https://docs.astral.sh/ruff/rules/assert/
+"**/tests/**" = ["S101"]

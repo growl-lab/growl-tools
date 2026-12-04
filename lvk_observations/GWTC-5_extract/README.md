@@ -48,6 +48,7 @@ Reading the extract needs only `h5py`:
 
 ```python
 import h5py
+
 with h5py.File("gwtc5_bbh_rate_and_mass.h5") as f:
     z = f["default_bbh/rate_vs_redshift/positions"][()]
     R_lo, R_med, R_hi = f["default_bbh/rate_vs_redshift/quantiles"][()]
