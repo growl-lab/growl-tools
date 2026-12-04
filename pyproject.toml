@@ -1,6 +1,6 @@
 [build-system]
-requires = ["hatchling"]
 build-backend = "hatchling.build"
+requires = [ "hatchling" ]
 
 [project]
 name = "growl-tools"
@@ -8,15 +8,24 @@ version = "0.1.0"
 description = "Tools for the GROWL catalog of compact-binary population simulations"
 readme = "README.md"
 license = "BSD-3-Clause"
+authors = [ { name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" } ]
 requires-python = ">=3.10"
-authors = [{ name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" }]
-dependencies = ["numpy", "h5py", "astropy", "scipy"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [ "astropy", "h5py", "numpy", "scipy" ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = [ "pytest" ]
 
 [project.urls]
 Homepage = "https://github.com/growl-lab/growl-tools"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/growl_tools"]
+packages = [ "src/growl_tools" ]
