@@ -30,6 +30,7 @@ other quantiles.  Run from this directory:
 
     python extract_gwtc5_bbh_rate_and_mass.py  /path/to/GWTC-5   [output.h5]
 """
+
 import json
 import os
 import sys
@@ -40,13 +41,16 @@ import numpy as np
 SRC = sys.argv[1] if len(sys.argv) > 1 else "../GWtC-5"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "gwtc5_bbh_rate_and_mass.h5"
 Z_EVAL = 0.2
-N_DRAWS_KEEP = 500          # thinned posterior draws to store (the quantiles use all draws)
+N_DRAWS_KEEP = 500  # thinned posterior draws to store (the quantiles use all draws)
 Q = [0.05, 0.50, 0.95]
 
 PS = os.path.join(SRC, "popsummary_files")
-DEFAULT_BBH = os.path.join(PS, "gwtc5_updated_default_mmax_mass_TwoPeakBrokenPowerLawSmoothedMassDistribution_"
-                               "redshift_PowerLawRedshift_magnitude_iid_spin_magnitude_gaussian_tilt_iid_spin_"
-                               "orientation_popsummary_result.h5")
+DEFAULT_BBH = os.path.join(
+    PS,
+    "gwtc5_updated_default_mmax_mass_TwoPeakBrokenPowerLawSmoothedMassDistribution_"
+    "redshift_PowerLawRedshift_magnitude_iid_spin_magnitude_gaussian_tilt_iid_spin_"
+    "orientation_popsummary_result.h5",
+)
 PIXELPOP_Z = os.path.join(PS, "may26_datarelease/z_varcut1/z_varcut1_popsummary.h5")
 PIXELPOP_M1 = os.path.join(PS, "may26_datarelease/m1m2_varcut1/m1m2_varcut1_popsummary.h5")
 PE_LIMITS = os.path.join(SRC, "figure_scripts/one_percent_pe_limits.json")
@@ -71,7 +75,9 @@ def store(grp, positions, draws, description, unit):
 
 
 with h5py.File(OUT, "w") as out:
-    out.attrs["source"] = "GWTC-5.0: Population Properties of Merging Compact Binaries, https://doi.org/10.5281/zenodo.20292639"
+    out.attrs["source"] = (
+        "GWTC-5.0: Population Properties of Merging Compact Binaries, https://doi.org/10.5281/zenodo.20292639"
+    )
     out.attrs["extracted_by"] = os.path.basename(__file__)
     out.attrs["z_eval_for_mass_distribution"] = Z_EVAL
     with open(PE_LIMITS) as fh:
@@ -90,7 +96,13 @@ with h5py.File(OUT, "w") as out:
         m1 = f["posterior/rates_on_grids/mass_1/positions"][0]
         lamb = hyper(f, "lamb")
         dRdm1 = f["posterior/rates_on_grids/mass_1/rates"][()] * (1 + Z_EVAL) ** lamb[:, None]
-        store(g.create_group("dR_dm1_z0.2"), m1, dRdm1, f"dR/dm1 at z = {Z_EVAL} (z=0 rate x (1+z)^lamb)", "Gpc^-3 yr^-1 Msun^-1")
+        store(
+            g.create_group("dR_dm1_z0.2"),
+            m1,
+            dRdm1,
+            f"dR/dm1 at z = {Z_EVAL} (z=0 rate x (1+z)^lamb)",
+            "Gpc^-3 yr^-1 Msun^-1",
+        )
         g.create_dataset("lamb", data=lamb.astype(np.float32))
         g["lamb"].attrs["description"] = "redshift-evolution hyperparameter: R(z) ~ (1+z)^lamb"
 
@@ -108,12 +120,25 @@ with h5py.File(OUT, "w") as out:
         lamb = hyper(f, "lamb").astype(np.float64)
         dRdlnm1 = f["posterior/rates_on_grids/log_mass_1/rates"][()].astype(np.float64)
         dRdm1 = dRdlnm1 / m1[None, :] * (1 + Z_EVAL) ** lamb[:, None]
-        store(g.create_group("dR_dm1_z0.2"), m1, dRdm1, f"dR/dm1 at z = {Z_EVAL}, PixelPop (dR/dln m1 / m1 x (1+z)^lamb)", "Gpc^-3 yr^-1 Msun^-1")
+        store(
+            g.create_group("dR_dm1_z0.2"),
+            m1,
+            dRdm1,
+            f"dR/dm1 at z = {Z_EVAL}, PixelPop (dR/dln m1 / m1 x (1+z)^lamb)",
+            "Gpc^-3 yr^-1 Msun^-1",
+        )
 
-print(f"wrote {OUT}: {os.path.getsize(OUT)/1e6:.1f} MB")
+print(f"wrote {OUT}: {os.path.getsize(OUT) / 1e6:.1f} MB")
 with h5py.File(OUT) as f:
-    for name in ["default_bbh/rate_vs_redshift", "pixelpop/rate_vs_redshift", "default_bbh/dR_dm1_z0.2", "pixelpop/dR_dm1_z0.2"]:
+    for name in [
+        "default_bbh/rate_vs_redshift",
+        "pixelpop/rate_vs_redshift",
+        "default_bbh/dR_dm1_z0.2",
+        "pixelpop/dR_dm1_z0.2",
+    ]:
         pos, q = f[name]["positions"][()], f[name]["quantiles"][()]
         i = np.argmin(np.abs(pos - (Z_EVAL if "redshift" in name else 35.0)))
-        print(f"  {name:32s} grid {pos.min():.3g}..{pos.max():.3g} ({len(pos)} pts);  at {pos[i]:.3g}: "
-              f"5/50/95% = {q[0,i]:.3g} / {q[1,i]:.3g} / {q[2,i]:.3g}")
+        print(
+            f"  {name:32s} grid {pos.min():.3g}..{pos.max():.3g} ({len(pos)} pts);  at {pos[i]:.3g}: "
+            f"5/50/95% = {q[0, i]:.3g} / {q[1, i]:.3g} / {q[2, i]:.3g}"
+        )
