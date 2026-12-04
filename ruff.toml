@@ -4,7 +4,10 @@ line-length = 120
 preview = true
 
 [lint]
-select = []
+select = [
+    # https://docs.astral.sh/ruff/rules/unused-import/
+    "F401",
+]
 ignore = [
     # Absolute imports are not always better than relative imports.
     # https://docs.astral.sh/ruff/rules/relative-imports/
