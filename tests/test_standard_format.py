@@ -41,7 +41,7 @@ def test_convert_units():
         convert_units(1.0, "parsec", "Myr")
 
 
-def test_read_standard_uses_aliases(tmp_path):
+def test_read_standard_uses_aliases(tmp_path: Path):
     pytest.importorskip("pandas")
     path = tmp_path / "toy.h5"
     with h5py.File(path, "w") as f:
@@ -59,7 +59,7 @@ def test_read_standard_tutorial_file():
     assert len(df) == 10_000_000 and df["mass1_zams"].min() >= 5.0
 
 
-def test_write_growl_file_is_readable_like_sspc(tmp_path):
+def test_write_growl_file_is_readable_like_sspc(tmp_path: Path):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("tables")
     df = pd.DataFrame({

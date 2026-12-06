@@ -8,7 +8,7 @@ comparison of a file with that list (Task 5 of the GROWL Task Force) is in
 
 import fnmatch
 import json
-import os
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -103,7 +103,7 @@ def find_column(file_columns, standard_group, column):
     return None, None
 
 
-def read_standard(path, group, columns=None):
+def read_standard(path: Path, group, columns=None):
     """Read one group of a dataset file into a pandas DataFrame with standard names and units.
 
     ``group`` is a standard group name (e.g. "double_compact_objects"); the names the file uses
@@ -148,7 +148,7 @@ def _units_for(columns):
     return {c: units.get(c, "") for c in columns}
 
 
-def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_per_bin, m_rep, overwrite=False):
+def write_growl_file(path: Path, tables, metadata, metallicity_bin_edges, n_systems_per_bin, m_rep, overwrite=False):
     """Write a standardized GROWL file that SSPC can use as its input/output file.
 
     tables
@@ -161,7 +161,7 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
     metallicity_bin_edges, n_systems_per_bin, m_rep
         exactly what was used to compute formation_efficiency_per_solar_mass.
     """
-    if os.path.exists(path) and not overwrite:
+    if path.exists() and not overwrite:
         raise FileExistsError(f"{path} exists; pass overwrite=True to replace it")
     required = ["metallicity_zams", "delay_time"] + list(DERIVED_COLUMNS)
     missing = {name: [c for c in required if c not in df.columns] for name, df in tables.items()}

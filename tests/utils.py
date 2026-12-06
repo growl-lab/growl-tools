@@ -1,11 +1,12 @@
 import json
+from pathlib import Path
 
 import h5py
 
 __all__ = ("read_growl_metadata",)
 
 
-def read_growl_metadata(path):
+def read_growl_metadata(path: Path):
     """
     Return metadata from a GROWL file path.
     """
