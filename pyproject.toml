@@ -28,6 +28,7 @@ dependencies = [
     "pandas",
     "scipy",
     "syntheticstellarpopconvolve",
+    "typer>=0.20.1",               # Earliest version with Python 3.14 support
 ]
 
 [project.optional-dependencies]
