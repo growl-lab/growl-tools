@@ -193,10 +193,3 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
         df.reset_index(drop=True).to_hdf(path, key=f"input_data/{name}", format="table", mode="a")
         with h5py.File(path, "a") as f:
             f[f"input_data/{name}"].attrs["units"] = json.dumps(_units_for(df.columns))
-
-
-def read_growl_metadata(path):
-    """Return (metadata dict, metallicity_bin_edges, n_systems_per_bin) of a GROWL file."""
-    with h5py.File(path, "r") as f:
-        g = f["growl"]
-        return (json.loads(g.attrs["metadata"]), g["metallicity_bin_edges"][()], g["n_systems_per_bin"][()])
