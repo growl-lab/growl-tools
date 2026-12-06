@@ -2,8 +2,15 @@ import numpy as np
 import pytest
 
 from growl_tools.formation_efficiency import (
-    SamplingSetup, mass_per_binary, metallicity_bin_edges, metallicity_bin_index, systems_per_bin,
-    formation_efficiency_per_system, formation_efficiency_vs_Z, mean_formation_efficiency)
+    SamplingSetup,
+    formation_efficiency_per_system,
+    formation_efficiency_vs_Z,
+    mass_per_binary,
+    mean_formation_efficiency,
+    metallicity_bin_edges,
+    metallicity_bin_index,
+    systems_per_bin,
+)
 
 VAN_SON = SamplingSetup(m1_min=5, m1_max=150, m2_min=0.1, f_bin=0.7)
 

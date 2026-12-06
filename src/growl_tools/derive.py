@@ -3,6 +3,7 @@
 These functions are used when a file is converted to the standard format (Task 6 of the GROWL
 Task Force); they work on plain numpy arrays with standard names.
 """
+
 import numpy as np
 
 
@@ -11,10 +12,20 @@ def delay_time(dco_formation_time, coalescence_time):
     return np.asarray(dco_formation_time) + np.asarray(coalescence_time)
 
 
-def mt_episode_numbers(seed, stellar_type1_before_mt, stellar_type2_before_mt,
-                       rlof1_before_mt, rlof2_before_mt, rlof1_after_mt, rlof2_after_mt,
-                       mt_event_number=None, time_before_mt=None, time_after_mt=None,
-                       split_on_time_gaps=False, gap_tolerance=1e-8):
+def mt_episode_numbers(
+    seed,
+    stellar_type1_before_mt,
+    stellar_type2_before_mt,
+    rlof1_before_mt,
+    rlof2_before_mt,
+    rlof1_after_mt,
+    rlof2_after_mt,
+    mt_event_number=None,
+    time_before_mt=None,
+    time_after_mt=None,
+    split_on_time_gaps=False,
+    gap_tolerance=1e-8,
+):
     """Number the mass-transfer episodes of each binary, starting at 1.
 
     Rows are mass-transfer records (one per time step in default COMPAS output). Consecutive
@@ -49,15 +60,14 @@ def mt_episode_numbers(seed, stellar_type1_before_mt, stellar_type2_before_mt,
 
     new = np.ones(n, dtype=bool)
     same_binary = s[1:] == s[:-1]
-    change = (t1[1:] != t1[:-1]) | (t2[1:] != t2[:-1]) | (donor1[1:] != donor1[:-1]) \
-        | (donor2[1:] != donor2[:-1])
+    change = (t1[1:] != t1[:-1]) | (t2[1:] != t2[:-1]) | (donor1[1:] != donor1[:-1]) | (donor2[1:] != donor2[:-1])
     if split_on_time_gaps:
         if time_before_mt is None or time_after_mt is None:
             raise ValueError("split_on_time_gaps needs time_before_mt and time_after_mt")
         change |= (o(time_before_mt)[1:] - o(time_after_mt)[:-1]) > gap_tolerance
     new[1:] = ~same_binary | change
 
-    episode = np.cumsum(new)                         # global episode counter
+    episode = np.cumsum(new)  # global episode counter
     first_of_binary = np.r_[True, ~same_binary]
     offset = np.maximum.accumulate(np.where(first_of_binary, episode - 1, 0))
     result = np.empty(n, dtype="uint32")

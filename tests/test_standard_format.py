@@ -5,15 +5,13 @@ import h5py
 import numpy as np
 import pytest
 
-from growl_tools.standard_columns import (STANDARD_COLUMNS, STANDARD_GROUPS, iter_columns,
-                                          standard_columns_markdown)
-from growl_tools.standard_format import (convert_units, read_standard, write_growl_file,
-                                         read_growl_metadata)
+from growl_tools.standard_columns import STANDARD_COLUMNS, STANDARD_GROUPS, iter_columns, standard_columns_markdown
+from growl_tools.standard_format import convert_units, read_growl_metadata, read_standard, write_growl_file
 
-REQUIRED_FIELDS = {"dtype", "unit", "description", "aliases", "tier", "expected_range", "notes",
-                   "status"}
-TUTORIAL_FILE = Path("~/Projects/GitHub/GROWL-catalog-public/onboarding_growl/data/"
-                     "vanSon2022_data/COMPAS_Output_wWeights.h5").expanduser()
+REQUIRED_FIELDS = {"dtype", "unit", "description", "aliases", "tier", "expected_range", "notes", "status"}
+TUTORIAL_FILE = Path(
+    "~/Projects/GitHub/GROWL-catalog-public/onboarding_growl/data/vanSon2022_data/COMPAS_Output_wWeights.h5"
+).expanduser()
 
 
 def test_every_column_is_documented():
@@ -30,8 +28,9 @@ def test_every_column_is_documented():
 
 def test_docs_page_is_up_to_date():
     page = Path(__file__).parents[1] / "docs" / "standard_columns.md"
-    assert page.read_text() == standard_columns_markdown() + "\n", \
+    assert page.read_text() == standard_columns_markdown() + "\n", (
         "run: python -m growl_tools.standard_columns > docs/standard_columns.md"
+    )
 
 
 def test_convert_units():
@@ -63,17 +62,20 @@ def test_write_growl_file_is_readable_like_sspc(tmp_path):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("tables")
     df = pd.DataFrame({
-        "mass1_dco": np.arange(10.0), "mt_donor_history1": np.array([b"2-4"] * 10, dtype=object),
-        "delay_time": np.ones(10), "metallicity_zams": np.full(10, 1e-3),
-        "formation_efficiency_per_solar_mass": np.full(10, 1e-5)})
+        "mass1_dco": np.arange(10.0),
+        "mt_donor_history1": np.array([b"2-4"] * 10, dtype=object),
+        "delay_time": np.ones(10),
+        "metallicity_zams": np.full(10, 1e-3),
+        "formation_efficiency_per_solar_mass": np.full(10, 1e-5),
+    })
     path = tmp_path / "growl.h5"
     write_growl_file(path, {"BBH": df}, {"dataset": "toy"}, [1e-4, 1e-3, 1e-2], [5, 5], 100.0)
 
-    chunk = pd.read_hdf(path, "/input_data/BBH", start=3, stop=6)   # SSPC's chunked readout
+    chunk = pd.read_hdf(path, "/input_data/BBH", start=3, stop=6)  # SSPC's chunked readout
     assert list(chunk["mass1_dco"]) == [3.0, 4.0, 5.0]
     assert chunk["mt_donor_history1"].iloc[0] == "2-4"
     with h5py.File(path, "r") as f:
-        assert {"input_data", "config", "growl"} <= set(f.keys())        # SSPC needs the first two
+        assert {"input_data", "config", "growl"} <= set(f.keys())  # SSPC needs the first two
         units = json.loads(f["input_data/BBH"].attrs["units"])
     assert units["mass1_dco"] == "Msun" and units["delay_time"] == "Myr"
     meta, edges, n_j = read_growl_metadata(path)
@@ -81,5 +83,4 @@ def test_write_growl_file_is_readable_like_sspc(tmp_path):
     with pytest.raises(FileExistsError):
         write_growl_file(path, {"BBH": df}, {}, [1e-4, 1e-3, 1e-2], [5, 5], 100.0)
     with pytest.raises(ValueError):
-        write_growl_file(path, {"BBH": df[["mass1_dco"]]}, {}, [1e-4, 1e-2], [5], 100.0,
-                         overwrite=True)
+        write_growl_file(path, {"BBH": df[["mass1_dco"]]}, {}, [1e-4, 1e-2], [5], 100.0, overwrite=True)

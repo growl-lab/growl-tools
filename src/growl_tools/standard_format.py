@@ -5,6 +5,7 @@ The standard names, units and known aliases live in :mod:`growl_tools.standard_c
 comparison of a file with that list (Task 5 of the GROWL Task Force) is in
 :mod:`growl_tools.check_columns`.
 """
+
 import fnmatch
 import json
 import os
@@ -12,8 +13,12 @@ import os
 import h5py
 import numpy as np
 
-from .standard_columns import (STANDARD_COLUMNS, STANDARD_GROUPS, STANDARD_COLUMNS_VERSION,
-                               DERIVED_COLUMNS, alias_names, group_names)
+from .standard_columns import (
+    DERIVED_COLUMNS,
+    STANDARD_COLUMNS,
+    STANDARD_COLUMNS_VERSION,
+    group_names,
+)
 
 GROWL_FILE_VERSION = "0.1-draft"
 
@@ -27,16 +32,32 @@ astropy unit: ``{"column_name": "delay_time", "unit": astropy.units.Myr}``."""
 
 # Multiplicative factors to convert a value stored in unit A into unit B: UNIT_FACTORS[(A, B)].
 UNIT_FACTORS = {
-    ("Gyr", "Myr"): 1e3, ("yr", "Myr"): 1e-6, ("kyr", "Myr"): 1e-3,
-    ("Rsun", "AU"): 6.957e8 / 1.495978707e11, ("AU", "Rsun"): 1.495978707e11 / 6.957e8,
+    ("Gyr", "Myr"): 1e3,
+    ("yr", "Myr"): 1e-6,
+    ("kyr", "Myr"): 1e-3,
+    ("Rsun", "AU"): 6.957e8 / 1.495978707e11,
+    ("AU", "Rsun"): 1.495978707e11 / 6.957e8,
     ("km", "AU"): 1e3 / 1.495978707e11,
 }
 
 
 # Unit strings written by COMPAS (in the "units" attribute of each column), in GROWL notation.
-COMPAS_UNIT_NAMES = {"Msol": "Msun", "Rsol": "Rsun", "Lsol": "Lsun", "kms^-1": "km s^-1",
-                     "Msol/Myr": "Msun Myr^-1", "-": "", "Event": "", "State": "", "Count": "",
-                     "AU": "AU", "Myr": "Myr", "erg": "erg", "K": "K", "Hz": "Hz"}
+COMPAS_UNIT_NAMES = {
+    "Msol": "Msun",
+    "Rsol": "Rsun",
+    "Lsol": "Lsun",
+    "kms^-1": "km s^-1",
+    "Msol/Myr": "Msun Myr^-1",
+    "-": "",
+    "Event": "",
+    "State": "",
+    "Count": "",
+    "AU": "AU",
+    "Myr": "Myr",
+    "erg": "erg",
+    "K": "K",
+    "Hz": "Hz",
+}
 
 
 def unit_from_attribute(value):
@@ -56,8 +77,9 @@ def convert_units(values, from_unit, to_unit):
     try:
         return np.asarray(values) * UNIT_FACTORS[(from_unit, to_unit)]
     except KeyError:
-        raise ValueError(f"no conversion from {from_unit!r} to {to_unit!r}; "
-                         "add it to growl_tools.standard_format.UNIT_FACTORS") from None
+        raise ValueError(
+            f"no conversion from {from_unit!r} to {to_unit!r}; add it to growl_tools.standard_format.UNIT_FACTORS"
+        ) from None
 
 
 def find_group(file_groups, standard_group):
@@ -126,8 +148,7 @@ def _units_for(columns):
     return {c: units.get(c, "") for c in columns}
 
 
-def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_per_bin, m_rep,
-                     overwrite=False):
+def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_per_bin, m_rep, overwrite=False):
     """Write a standardized GROWL file that SSPC can use as its input/output file.
 
     tables
@@ -152,7 +173,7 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
     if len(n_per_bin) != len(edges) - 1:
         raise ValueError("n_systems_per_bin needs one entry per metallicity bin")
 
-    with h5py.File(path, "w") as f:           # the groups SSPC requires, plus GROWL's own
+    with h5py.File(path, "w") as f:  # the groups SSPC requires, plus GROWL's own
         f.create_group("input_data")
         f.create_group("config")
         f.attrs["growl_file_version"] = GROWL_FILE_VERSION
@@ -166,11 +187,10 @@ def write_growl_file(path, tables, metadata, metallicity_bin_edges, n_systems_pe
 
     for name, df in tables.items():
         df = df.copy()
-        for c in df.columns:                   # PyTables 'table' format cannot store bytes
+        for c in df.columns:  # PyTables 'table' format cannot store bytes
             if df[c].dtype == object and len(df) and isinstance(df[c].iloc[0], bytes):
                 df[c] = df[c].str.decode("utf-8")
-        df.reset_index(drop=True).to_hdf(path, key=f"input_data/{name}", format="table",
-                                         mode="a")
+        df.reset_index(drop=True).to_hdf(path, key=f"input_data/{name}", format="table", mode="a")
         with h5py.File(path, "a") as f:
             f[f"input_data/{name}"].attrs["units"] = json.dumps(_units_for(df.columns))
 
@@ -179,5 +199,4 @@ def read_growl_metadata(path):
     """Return (metadata dict, metallicity_bin_edges, n_systems_per_bin) of a GROWL file."""
     with h5py.File(path, "r") as f:
         g = f["growl"]
-        return (json.loads(g.attrs["metadata"]), g["metallicity_bin_edges"][()],
-                g["n_systems_per_bin"][()])
+        return (json.loads(g.attrs["metadata"]), g["metallicity_bin_edges"][()], g["n_systems_per_bin"][()])

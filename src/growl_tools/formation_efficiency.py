@@ -21,13 +21,14 @@ The per-system ``eta_i`` depends on the metallicity bins. A cosmic-integration r
 **the same metallicity bin edges** for the star formation history as were used here. Store
 them with the data (see :func:`growl_tools.standard_format.write_growl_file`).
 """
-from dataclasses import dataclass, asdict, field
+
+from dataclasses import asdict, dataclass
 
 import numpy as np
 from scipy.integrate import quad
 
-KROUPA_BOUNDS = (0.01, 0.08, 0.5, 200.0)   # Msun, Kroupa (2001)
-KROUPA_SLOPES = (0.3, 1.3, 2.3)            # dN/dm ~ m^-alpha in each segment
+KROUPA_BOUNDS = (0.01, 0.08, 0.5, 200.0)  # Msun, Kroupa (2001)
+KROUPA_SLOPES = (0.3, 1.3, 2.3)  # dN/dm ~ m^-alpha in each segment
 
 
 @dataclass
@@ -44,6 +45,7 @@ class SamplingSetup:
 
     The mass ratio of the real population is assumed flat between 0 and 1.
     """
+
     m1_min: float
     m1_max: float
     m2_min: float = 0.1
@@ -74,7 +76,7 @@ def _imf_unnormalised(m, bounds, slopes):
     const = 1.0
     for i, alpha in enumerate(slopes):
         lo, hi = bounds[i], bounds[i + 1]
-        if i > 0:   # continuity at the break lo
+        if i > 0:  # continuity at the break lo
             const *= lo ** (alpha - slopes[i - 1])
         sel = (m >= lo) & ((m < hi) if i < len(slopes) - 1 else (m <= hi))
         out[sel] = const * m[sel] ** -alpha
@@ -83,8 +85,9 @@ def _imf_unnormalised(m, bounds, slopes):
 
 def imf_pdf(m, bounds=KROUPA_BOUNDS, slopes=KROUPA_SLOPES):
     """Normalised initial mass function dP/dm [Msun^-1]."""
-    norm = quad(lambda x: _imf_unnormalised(x, bounds, slopes), bounds[0], bounds[-1],
-                points=bounds[1:-1], limit=200)[0]
+    norm = quad(lambda x: _imf_unnormalised(x, bounds, slopes), bounds[0], bounds[-1], points=bounds[1:-1], limit=200)[
+        0
+    ]
     return _imf_unnormalised(m, bounds, slopes) / norm
 
 
@@ -103,15 +106,22 @@ def _mass_per_binary_analytic(s):
     """Ilya Mandel's closed form, as in COMPAS compas_python_utils/cosmic_integration
     (``analytical_star_forming_mass_per_binary_using_kroupa_imf``). Kroupa IMF only."""
     if tuple(s.imf_slopes) != KROUPA_SLOPES or len(s.imf_bounds) != 4 or s.q_min > 0:
-        raise ValueError("the analytic formula only covers the Kroupa (0.3, 1.3, 2.3) IMF "
-                         "with q_min = 0; use method='quad' or 'sampling'")
+        raise ValueError(
+            "the analytic formula only covers the Kroupa (0.3, 1.3, 2.3) IMF "
+            "with q_min = 0; use method='quad' or 'sampling'"
+        )
     m1, m2, m3, m4 = s.imf_bounds
-    alpha = (-(m4**(-1.3) - m3**(-1.3)) / 1.3 - (m3**(-0.3) - m2**(-0.3)) / (m3 * 0.3)
-             + (m2**0.7 - m1**0.7) / (m2 * m3 * 0.7))**(-1)
-    m_avg = alpha * (-(m4**(-0.3) - m3**(-0.3)) / 0.3 + (m3**0.7 - m2**0.7) / (m3 * 0.7)
-                     + (m2**1.7 - m1**1.7) / (m2 * m3 * 1.7))
-    fint = (-alpha / 1.3 * (s.m1_max**(-1.3) - s.m1_min**(-1.3))
-            + alpha * s.m2_min / 2.3 * (s.m1_max**(-2.3) - s.m1_min**(-2.3)))
+    alpha = (
+        -(m4 ** (-1.3) - m3 ** (-1.3)) / 1.3
+        - (m3 ** (-0.3) - m2 ** (-0.3)) / (m3 * 0.3)
+        + (m2**0.7 - m1**0.7) / (m2 * m3 * 0.7)
+    ) ** (-1)
+    m_avg = alpha * (
+        -(m4 ** (-0.3) - m3 ** (-0.3)) / 0.3 + (m3**0.7 - m2**0.7) / (m3 * 0.7) + (m2**1.7 - m1**1.7) / (m2 * m3 * 1.7)
+    )
+    fint = -alpha / 1.3 * (s.m1_max ** (-1.3) - s.m1_min ** (-1.3)) + alpha * s.m2_min / 2.3 * (
+        s.m1_max ** (-2.3) - s.m1_min ** (-2.3)
+    )
     return (1 / fint) * m_avg * (1.5 + (1 - s.f_bin) / s.f_bin)
 
 
@@ -125,8 +135,7 @@ def _mass_per_binary_sampling(s, n_samples, seed):
     is_binary = rng.random(n_samples) < s.f_bin
     q = rng.random(n_samples)
     total_mass = m1.sum() + (q * m1)[is_binary].sum()
-    inside = (is_binary & (m1 >= s.m1_min) & (m1 <= s.m1_max)
-              & (q * m1 >= s.m2_min) & (q >= s.q_min))
+    inside = is_binary & (m1 >= s.m1_min) & (m1 <= s.m1_max) & (q * m1 >= s.m2_min) & (q >= s.q_min)
     n_inside = inside.sum()
     if n_inside == 0:
         raise ValueError("no samples inside the simulated box; increase n_samples")
@@ -157,6 +166,7 @@ def mass_per_binary(setup, method="quad", n_samples=20_000_000, seed=0):
 # metallicity bins
 # ---------------------------------------------------------------------------------------------
 
+
 def metallicity_bin_edges(Z, mode, n_bins=50, z_min=None, z_max=None):
     """Metallicity bin edges (linear Z, increasing) to compute formation efficiencies in.
 
@@ -176,9 +186,8 @@ def metallicity_bin_edges(Z, mode, n_bins=50, z_min=None, z_max=None):
         if len(grid) < 2:
             raise ValueError("need at least two distinct metallicities for mode='grid'")
         mids = 0.5 * (grid[1:] + grid[:-1])
-        edges = np.concatenate([[grid[0] - (mids[0] - grid[0])], mids,
-                                [grid[-1] + (grid[-1] - mids[-1])]])
-        return 10 ** edges
+        edges = np.concatenate([[grid[0] - (mids[0] - grid[0])], mids, [grid[-1] + (grid[-1] - mids[-1])]])
+        return 10**edges
     raise ValueError(f"unknown mode {mode!r}")
 
 
@@ -253,10 +262,19 @@ def dco_type(stellar_type1, stellar_type2):
     return out
 
 
-def compute_formation_efficiencies(path, setup, metallicity_sampling="log_uniform", n_bins=50,
-                                   n_simulated=None, z_min=None, z_max=None, m_rep_method=None,
-                                   merging_only=True, pessimistic_ce=False,
-                                   remove_immediate_rlof=False):
+def compute_formation_efficiencies(
+    path,
+    setup,
+    metallicity_sampling="log_uniform",
+    n_bins=50,
+    n_simulated=None,
+    z_min=None,
+    z_max=None,
+    m_rep_method=None,
+    merging_only=True,
+    pessimistic_ce=False,
+    remove_immediate_rlof=False,
+):
     """Formation efficiencies of BBH, BHNS and BNS from a standardized GROWL file (Task 6).
 
     setup
@@ -286,13 +304,13 @@ def compute_formation_efficiencies(path, setup, metallicity_sampling="log_unifor
     to be extended for them. Task 8 asks students to check with Floor before they use it.
     """
     import pandas as pd
+
     from .standard_format import read_standard
 
     with h5py_open(path) as f:
         has_systems = "systems" in f
     dco = read_standard(path, "double_compact_objects")
-    Z_all = read_standard(path, "systems", ["metallicity_zams"])["metallicity_zams"].values \
-        if has_systems else None
+    Z_all = read_standard(path, "systems", ["metallicity_zams"])["metallicity_zams"].values if has_systems else None
     if n_simulated is None:
         if Z_all is None:
             raise ValueError("the file has no `systems` group: give n_simulated (from the paper)")
@@ -302,21 +320,23 @@ def compute_formation_efficiencies(path, setup, metallicity_sampling="log_unifor
 
     # metallicity bins and the number of simulated binaries in each
     Z_ref = Z_all if Z_all is not None else dco["metallicity_zams"].values
-    edges = metallicity_bin_edges(Z_ref, metallicity_sampling, n_bins=n_bins, z_min=z_min,
-                                  z_max=z_max)
+    edges = metallicity_bin_edges(Z_ref, metallicity_sampling, n_bins=n_bins, z_min=z_min, z_max=z_max)
     if metallicity_sampling == "log_uniform":
         n_expected = systems_per_bin(edges, n_simulated=n_simulated)
-    else:                       # a grid: the same number of binaries at every metallicity
+    else:  # a grid: the same number of binaries at every metallicity
         n_expected = np.full(len(edges) - 1, n_simulated / (len(edges) - 1))
     n_actual = systems_per_bin(edges, Z_all_systems=Z_all) if Z_all is not None else None
     use_expected = weighted or n_actual is None
     n_used = n_expected if use_expected else n_actual
-    max_diff = (float(np.max(np.abs(n_actual / n_expected - 1))) if n_actual is not None else None)
+    max_diff = float(np.max(np.abs(n_actual / n_expected - 1))) if n_actual is not None else None
 
     # mass of star formation per simulated binary
     if m_rep_method is None:
-        m_rep_method = "analytic" if (tuple(setup.imf_slopes) == KROUPA_SLOPES and setup.q_min == 0
-                                      and len(setup.imf_bounds) == 4) else "quad"
+        m_rep_method = (
+            "analytic"
+            if (tuple(setup.imf_slopes) == KROUPA_SLOPES and setup.q_min == 0 and len(setup.imf_bounds) == 4)
+            else "quad"
+        )
     m_rep = mass_per_binary(setup, m_rep_method)
 
     # which double compact objects count
@@ -331,38 +351,56 @@ def compute_formation_efficiencies(path, setup, metallicity_sampling="log_unifor
     if remove_immediate_rlof and "immediate_rlof_after_ce" in dco:
         keep &= dco["immediate_rlof_after_ce"].values == 0
         selection.append("no immediate RLOF after CE")
-    dco = dco.assign(dco_type=dco_type(dco["stellar_type1_dco"], dco["stellar_type2_dco"]),
-                     weight=w)
+    dco = dco.assign(dco_type=dco_type(dco["stellar_type1_dco"], dco["stellar_type2_dco"]), weight=w)
     dco["formation_efficiency_per_solar_mass"] = formation_efficiency_per_system(
-        dco["metallicity_zams"].values, w, edges, n_used, m_rep)
+        dco["metallicity_zams"].values, w, edges, n_used, m_rep
+    )
     sel = dco[keep]
 
-    table = pd.DataFrame({"Z_low": edges[:-1], "Z_high": edges[1:], "n_systems": n_used,
-                          "n_systems_actual": n_actual if n_actual is not None else np.nan,
-                          "mass_formed_Msun": n_used * m_rep})
+    table = pd.DataFrame({
+        "Z_low": edges[:-1],
+        "Z_high": edges[1:],
+        "n_systems": n_used,
+        "n_systems_actual": n_actual if n_actual is not None else np.nan,
+        "mass_formed_Msun": n_used * m_rep,
+    })
     mean = {}
     for t in DCO_TYPES:
         s = sel[sel.dco_type == t]
-        table[f"eta_{t}"] = formation_efficiency_vs_Z(s["metallicity_zams"].values,
-                                                      s["weight"].values, edges, n_used, m_rep)
+        table[f"eta_{t}"] = formation_efficiency_vs_Z(
+            s["metallicity_zams"].values, s["weight"].values, edges, n_used, m_rep
+        )
         mean[t] = mean_formation_efficiency(s["weight"].values, n_simulated, m_rep)
-    return {"setup": setup, "m_rep": m_rep, "m_rep_method": m_rep_method,
-            "n_simulated": n_simulated, "weighted": weighted,
-            "metallicity_sampling": metallicity_sampling, "edges": edges,
-            "n_used": n_used, "n_expected": n_expected, "n_actual": n_actual,
-            "n_used_is": "expected" if use_expected else "actual",
-            "max_relative_difference_actual_expected": max_diff,
-            "selection": selection, "mean": mean, "table": table, "dco": sel}
+    return {
+        "setup": setup,
+        "m_rep": m_rep,
+        "m_rep_method": m_rep_method,
+        "n_simulated": n_simulated,
+        "weighted": weighted,
+        "metallicity_sampling": metallicity_sampling,
+        "edges": edges,
+        "n_used": n_used,
+        "n_expected": n_expected,
+        "n_actual": n_actual,
+        "n_used_is": "expected" if use_expected else "actual",
+        "max_relative_difference_actual_expected": max_diff,
+        "selection": selection,
+        "mean": mean,
+        "table": table,
+        "dco": sel,
+    }
 
 
 def h5py_open(path):
     import h5py
+
     return h5py.File(path, "r")
 
 
 def plot_formation_efficiency(result, path=None, z_sun=0.0142):
     """Formation efficiency versus metallicity for BBH, BHNS and BNS."""
     import matplotlib.pyplot as plt
+
     t = result["table"]
     edges = np.log10(np.r_[t["Z_low"].values, t["Z_high"].values[-1]] / z_sun)
     fig, ax = plt.subplots(figsize=(7, 4.5))
