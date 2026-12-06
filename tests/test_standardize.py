@@ -11,7 +11,9 @@ def test_standardize_toy(tmp_path):
     src = tmp_path / "fiducial" / "COMPAS_Output.h5"
     v03_toy(src)
     r = standardize_file(str(src), "toy-2026-test", "fiducial")
+
     assert not r["problems"]
+
     with h5py.File(r["out_path"]) as f:
         assert f.attrs["dataset"] == "toy-2026-test" and f.attrs["submodel"] == "fiducial"
         d = f["double_compact_objects"]
@@ -25,20 +27,24 @@ def test_standardize_toy(tmp_path):
         assert list(f["extra/BSE_Double_Compact_Objects/My_Custom_Column"][()]) == [7.0, 8.0]
         assert f["run_details/COMPAS-Version"][0] == b"03.29.02"
         assert f["systems/mass1_zams"].attrs["original_name"] == "Mass@ZAMS(1)"
+
     with pytest.raises(FileExistsError):
         standardize_file(str(src), "toy-2026-test", "fiducial")
 
 
 def test_legacy_column_vectors(tmp_path):
     src = tmp_path / "legacy.h5"
+
     with h5py.File(src, "w") as f:
         d = f.create_group("doubleCompactObjects")
         d["seed"] = np.arange(3).reshape(3, 1)
         d["tc"] = np.array([[1.0], [2.0], [3.0]])
         d["tform"] = np.array([[10.0], [20.0], [30.0]])
         d["M1ZAMS"] = np.array([[20.0], [25.0], [30.0]])  # birth value in DCO table
+
     r = standardize_file(str(src), "legacy-test", "fiducial", out_path=str(tmp_path / "out.h5"))
     assert not r["problems"]
+
     with h5py.File(tmp_path / "out.h5") as f:
         d = f["double_compact_objects"]
         assert d["coalescence_time"].shape == (3,)
@@ -48,10 +54,12 @@ def test_legacy_column_vectors(tmp_path):
 
 def test_confirmed_match_from_column_mapping(tmp_path):
     src = tmp_path / "f.h5"
+
     with h5py.File(src, "w") as f:
         d = f.create_group("BSE_Double_Compact_Objects")
         d["SEED"] = np.arange(2, dtype="uint64")
         d["Mass2"] = np.array([4.0, 8.0])
+
     md = tmp_path / "column_mapping.md"
     md.write_text(
         "- [x] `BSE_Double_Compact_Objects/Mass2` (values 4 to 8) is "
@@ -60,9 +68,11 @@ def test_confirmed_match_from_column_mapping(tmp_path):
     )
     confirmed = parse_confirmed_matches(str(md))
     assert confirmed[("BSE_Double_Compact_Objects", "Mass2")][:2] == ("double_compact_objects", "mass2_dco")
+
     main([str(src), "--dataset", "toy-2026-test", "--mapping", str(md), "--report", str(tmp_path)])
     with h5py.File(tmp_path / "growl_standard.h5") as f:
         assert list(f["double_compact_objects/mass2_dco"][()]) == [4.0, 8.0]
+
     assert "Matches confirmed in `column_mapping.md`" in (tmp_path / "standardization_report.md").read_text()
 
 
