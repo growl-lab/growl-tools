@@ -19,6 +19,7 @@ def test_mt_episodes():
     r2b = np.array([0, 0, 0, 0, 1, 0])
     r2a = r2b.copy()
     ep = mt_episode_numbers(seed, st1, st2, r1b, r2b, r1a, r2a, mt_event_number=counter)
+
     assert list(ep) == [1, 1, 1, 1, 2, 2]
 
 
@@ -28,6 +29,7 @@ def test_mt_episodes_time_gaps():
     flag = np.ones(3)
     t0, t1 = np.array([0.0, 1.0, 5.0]), np.array([1.0, 2.0, 6.0])  # pause between rows 2 and 3
     args = (seed, same, same, flag, 0 * flag, flag, 0 * flag)
+
     assert list(mt_episode_numbers(*args, time_before_mt=t0, time_after_mt=t1)) == [1, 1, 1]
     assert list(mt_episode_numbers(*args, time_before_mt=t0, time_after_mt=t1, split_on_time_gaps=True)) == [1, 1, 2]
 
@@ -40,6 +42,7 @@ def test_ce_summary():
     optimistic = np.array([0, 1, 0, 1])
     immediate = np.array([1, 0, 0, 0])
     s = ce_summary(dco_seed, ce_seed, optimistic, immediate)
+
     assert list(s["n_common_envelopes"]) == [1, 2, 0]
     assert list(s["optimistic_ce"]) == [1, 0, 0]
     assert list(s["immediate_rlof_after_ce"]) == [0, 1, 0]

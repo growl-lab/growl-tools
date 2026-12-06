@@ -92,6 +92,7 @@ def test_formation_efficiency_from_standard_file(tmp_path):
     src = tmp_path / "f.h5"
     rng = np.random.default_rng(1)
     n = 1000
+
     with h5py.File(src, "w") as f:
         s = f.create_group("BSE_System_Parameters")
         s["SEED"] = np.arange(n, dtype="uint64")
@@ -105,6 +106,7 @@ def test_formation_efficiency_from_standard_file(tmp_path):
         d["Coalescence_Time"] = np.ones(10)
     standardize_file(str(src), "toy-2026-test", "fiducial", out_path=str(tmp_path / "std.h5"))
     fe = compute_formation_efficiencies(str(tmp_path / "std.h5"), SamplingSetup(m1_min=5, m1_max=150))
+
     assert fe["n_used_is"] == "actual"  # unweighted: the actual counts
     assert len(fe["dco"]) == 8  # merging only
     assert fe["mean"]["BBH"] == pytest.approx(8 / (n * fe["m_rep"]))
