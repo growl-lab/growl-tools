@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Tools for the GROWL catalog of compact-binary population simulations"
 readme = "README.md"
 license = "BSD-3-Clause"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" }]
 dependencies = ["numpy", "h5py", "astropy", "scipy"]
 
