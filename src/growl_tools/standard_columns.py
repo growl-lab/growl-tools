@@ -1646,11 +1646,6 @@ def iter_columns():
             yield group, name, info
 
 
-def alias_names(group, column):
-    """Names a data file may use for this standard column: the standard name and its aliases."""
-    return [column] + [a["name"] for a in STANDARD_COLUMNS[group][column]["aliases"]]
-
-
 def group_names(group):
     """Names (or prefix patterns) a data file may use for this standard group."""
     return [group] + STANDARD_GROUPS[group]["aliases"]
