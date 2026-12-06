@@ -25,6 +25,7 @@ def test_every_column_is_documented():
         assert info["status"] in {"to_check", "checked"}, (group, name)
         assert info["tier"] in {1, 2}, (group, name)
 
+        # TODO: Make use of subtests
         for a in info["aliases"]:
             assert set(a) == {"name", "unit", "seen_in"}, (group, name)
 
@@ -38,6 +39,7 @@ def test_docs_page_is_up_to_date():
 
 
 def test_convert_units():
+    # TODO: Randomize values
     assert convert_units(2.0, "Gyr", "Myr") == pytest.approx(2000.0)
     assert convert_units(1.0, "Msun", "Msun") == 1.0
 

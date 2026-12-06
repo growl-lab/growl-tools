@@ -5,6 +5,7 @@ import pytest
 from growl_tools.standardize import main, parse_confirmed_matches, standardize_file
 
 
+# TODO: Convert this utility to a proper fixture
 def _v03_toy(path):
     """A small file shaped like default COMPAS v03 output."""
     with h5py.File(path, "w") as f:
