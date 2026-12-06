@@ -3,34 +3,13 @@ import numpy as np
 import pytest
 
 from growl_tools.standardize import main, parse_confirmed_matches, standardize_file
-
-
-# TODO: Convert this utility to a proper fixture
-def _v03_toy(path):
-    """A small file shaped like default COMPAS v03 output."""
-    with h5py.File(path, "w") as f:
-        s = f.create_group("BSE_System_Parameters")
-        s["SEED"] = np.array([1, 2, 3], dtype="uint64")
-        s["Metallicity@ZAMS(1)"] = np.array([1e-3, 2e-3, 3e-3])
-        s["Mass@ZAMS(1)"] = np.array([20.0, 30.0, 40.0])
-        d = f.create_group("BSE_Double_Compact_Objects")
-        d["SEED"] = np.array([3, 1], dtype="uint64")
-        d["Time"] = np.array([5.0, 6.0])
-        d["Coalescence_Time"] = np.array([100.0, 200.0])
-        d["My_Custom_Column"] = np.array([7.0, 8.0])  # not in the standard list
-        ce = f.create_group("BSE_Common_Envelopes")
-        ce["SEED"] = np.array([1, 1, 2], dtype="uint64")
-        ce["Optimistic_CE"] = np.array([0, 1, 0], dtype="uint8")
-        ce["Immediate_RLOF>CE"] = np.array([0, 0, 0], dtype="uint8")
-        ce["SemiMajorAxis<CE"] = np.array([215.032, 430.064, 21.5032])
-        ce["SemiMajorAxis<CE"].attrs["units"] = np.bytes_(b"Rsol")  # converted to AU
-        f.create_group("Run_Details")["COMPAS-Version"] = np.array([b"03.29.02"])
+from tests.utils import v03_toy
 
 
 def test_standardize_toy(tmp_path):
     (tmp_path / "fiducial").mkdir()
     src = tmp_path / "fiducial" / "COMPAS_Output.h5"
-    _v03_toy(src)
+    v03_toy(src)
     r = standardize_file(str(src), "toy-2026-test", "fiducial")
     assert not r["problems"]
     with h5py.File(r["out_path"]) as f:
