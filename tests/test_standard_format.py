@@ -7,7 +7,7 @@ import pytest
 
 from growl_tools.standard_columns import STANDARD_COLUMNS, STANDARD_GROUPS, iter_columns, standard_columns_markdown
 from growl_tools.standard_format import convert_units, read_standard, write_growl_file
-from tests.utils import read_growl_metadata
+from utils import read_growl_metadata
 
 REQUIRED_FIELDS = {"dtype", "unit", "description", "aliases", "tier", "expected_range", "notes", "status"}
 TUTORIAL_FILE = Path(

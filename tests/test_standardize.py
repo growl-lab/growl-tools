@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from growl_tools.standardize import main, parse_confirmed_matches, standardize_file
-from tests.utils import v03_toy
+from utils import v03_toy
 
 
 def test_standardize_toy(tmp_path):
