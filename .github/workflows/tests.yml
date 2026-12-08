@@ -45,7 +45,7 @@ jobs:
           version: ${{ env.UV_VERSION }}
 
       - name: Install the dependencies
-        run: uv sync
+        run: uv sync --group tests
 
       - name: Run tests
         run: uv run pytest
