@@ -43,6 +43,7 @@ dev = [
 ]
 tests = [
     "pytest==9.2.0",
+    "pytest-randomly==5.1.0",
     "pytest-xdist==3.8.0",
 ]
 
