@@ -42,7 +42,7 @@ dev = [
     { include-group = "tests" },
 ]
 tests = [
-    "pytest",
+    "pytest==9.2.0",
 ]
 
 [tool.hatch.build.targets.wheel]
