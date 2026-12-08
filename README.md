@@ -14,7 +14,7 @@ For development:
 
     git clone https://github.com/growl-lab/growl-tools.git
     cd growl-tools
-    pip install -e ".[test]"
+    pip install -e . --group dev
     pytest
 
 ## Checking a data file against the GROWL standard columns
