@@ -4,6 +4,10 @@ Python tools for the [GROWL catalog](https://github.com/growl-lab/growl-catalog)
 
 ## Install
 
+> [!IMPORTANT]  
+> Requires Python 3.10–3.14. Python 3.15 is not supported at the moment.
+> `h5py` does not publish wheels for 3.15 yet: https://github.com/h5py/h5py/issues/2993
+
     pip install git+https://github.com/growl-lab/growl-tools.git
 
 For development:

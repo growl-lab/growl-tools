@@ -1,6 +1,6 @@
 [build-system]
-requires = ["hatchling"]
 build-backend = "hatchling.build"
+requires = [ "hatchling" ]
 
 [project]
 name = "growl-tools"
@@ -8,19 +8,39 @@ version = "0.1.0"
 description = "Tools for the GROWL catalog of compact-binary population simulations"
 readme = "README.md"
 license = "BSD-3-Clause"
-requires-python = ">=3.10"
-authors = [{ name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" }]
-dependencies = ["numpy", "h5py", "astropy", "scipy", "matplotlib", "syntheticstellarpopconvolve", "pandas"]
+authors = [
+    { name = "Floor Broekgaarden", email = "fbroekgaarden@ucsd.edu" },
+]
+# 3.15 support is blocked by https://github.com/h5py/h5py/issues/2993
+requires-python = ">=3.11,<3.15"
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "astropy",
+    "h5py",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "scipy",
+    "syntheticstellarpopconvolve",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+]
+
+[project.urls]
+Homepage = "https://github.com/growl-lab/growl-tools"
 
 [project.scripts]
 growl-check-columns = "growl_tools.check_columns:main"
 growl-standardize = "growl_tools.standardize:main"
 
-[project.optional-dependencies]
-test = ["pytest"]
-
-[project.urls]
-Homepage = "https://github.com/growl-lab/growl-tools"
-
 [tool.hatch.build.targets.wheel]
-packages = ["src/growl_tools"]
+packages = [ "src/growl_tools" ]
