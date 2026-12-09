@@ -23,8 +23,11 @@ classifiers = [
 dependencies = [
     "astropy",
     "h5py",
+    "matplotlib",
     "numpy",
+    "pandas",
     "scipy",
+    "syntheticstellarpopconvolve",
 ]
 
 [project.optional-dependencies]
@@ -34,6 +37,10 @@ test = [
 
 [project.urls]
 Homepage = "https://github.com/growl-lab/growl-tools"
+
+[project.scripts]
+growl-check-columns = "growl_tools.check_columns:main"
+growl-standardize = "growl_tools.standardize:main"
 
 [tool.hatch.build.targets.wheel]
 packages = [ "src/growl_tools" ]
