@@ -30,17 +30,22 @@ dependencies = [
     "syntheticstellarpopconvolve",
 ]
 
-[project.optional-dependencies]
-test = [
-    "pytest",
-]
-
 [project.urls]
 Homepage = "https://github.com/growl-lab/growl-tools"
 
 [project.scripts]
 growl-check-columns = "growl_tools.check_columns:main"
 growl-standardize = "growl_tools.standardize:main"
+
+[dependency-groups]
+dev = [
+    { include-group = "tests" },
+]
+tests = [
+    "pytest==9.2.0",
+    "pytest-randomly==5.1.0",
+    "pytest-xdist==3.8.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = [ "src/growl_tools" ]
